@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="termsTitle">Terms and Conditions - Tigveli</title>
+    <link rel="stylesheet" href="styles.css?v=4.8">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Assistant', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .terms-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .terms-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        [dir="rtl"] .terms-header {
+            text-align: center;
+        }
+
+        [dir="ltr"] .terms-header {
+            text-align: center;
+        }
+
+        /* Language Switcher Styling */
+        .language-switcher {
+            position: absolute;
+            top: 20px;
+            display: flex;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        [dir="rtl"] .language-switcher {
+            right: 20px;
+        }
+
+        [dir="ltr"] .language-switcher {
+            left: 20px;
+        }
+
+        /* Hide Section 8 when in English (LTR) */
+        [dir="ltr"] .section8-container {
+            display: none;
+        }
+
+        [dir="rtl"] .section8-container {
+            display: block;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+
+        .terms-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            width: 100%;
+            text-align: inherit;
+        }
+
+        [dir="rtl"] .terms-header h1 {
+            text-align: center;
+            direction: rtl;
+        }
+
+        [dir="ltr"] .terms-header h1 {
+            text-align: center;
+            direction: ltr;
+        }
+
+        .terms-content {
+            padding: 2rem;
+            line-height: 1.8;
+            color: #374151;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            color: #1f2937;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .section h3 {
+            color: #374151;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+        }
+
+        .section p {
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        .subsection {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-right: 4px solid #667eea;
+        }
+
+        [dir="ltr"] .subsection {
+            border-right: none;
+            border-left: 4px solid #667eea;
+        }
+
+        .highlight-text {
+            background: #fef3c7;
+            padding: 1rem;
+            border-radius: 6px;
+            border-right: 3px solid #f59e0b;
+            margin: 1rem 0;
+        }
+
+        [dir="ltr"] .highlight-text {
+            border-right: none;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .terms-footer {
+            background: #f9fafb;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #4b5563;
+        }
+
+        .btn-continue {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-continue:hover {
+            background: #5a67d8;
+        }
+
+        /* RTL/LTR Direction Handling */
+        [dir="rtl"] {
+            text-align: right;
+        }
+
+        [dir="ltr"] {
+            text-align: left;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 1.5rem 0;
+            font-weight: 500;
+        }
+
+        [dir="ltr"] .checkbox-container {
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+
+        #agreeCheckbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="terms-container">
+        <div class="terms-header">
+            <div class="language-switcher">
+                <button id="lang-he" class="lang-btn active">עב</button>
+                <button id="lang-en" class="lang-btn">EN</button>
+            </div>
+            <h1 data-key="termsHeader">Terms and Conditions</h1>
+        </div>
+
+        <div class="terms-content">
+            <!-- Section 1: Introduction -->
+            <div class="section">
+                <h2 data-key="section1Title">1. Introduction and Definitions</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section1_1Title">1.1. Agreement Definition</h3>
+                    <p data-key="section1_1Content">These Terms and Conditions (the "Agreement") govern the access and use of the "Tigve Li" platform (the "Site" or the "Company"), a fintech platform providing debt collection automation tools.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section1_2Title">1.2. Service Definition</h3>
+                    <p data-key="section1_2Content">"The Service" refers to the technological suite including data management interfaces, workflow automation, messaging gateways, and payment processing facilitators.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section1_3Title">1.3. User Definition</h3>
+                    <p data-key="section1_3Content">"The User" refers to any legal entity or individual utilizing the Service to manage and recover debts from their respective debtors ("Debtors").</p>
+                </div>
+
+                <div class="highlight-text">
+                    <p data-key="section1_4Content">By accessing or using the Service, the User acknowledges that they have read, understood, and agreed to be bound by this Agreement.</p>
+                </div>
+            </div>
+
+            <!-- Section 2: Nature of Service -->
+            <div class="section">
+                <h2 data-key="section2Title">2. Nature of Service and Regulatory Status</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section2_1Title">2.1. Technology Infrastructure</h3>
+                    <p data-key="section2_1Content">The Company provides a Technological Infrastructure (SaaS) only. The Company does not act as a law firm, a licensed collection agency, or a financial institution.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section2_2Title">2.2. Automated Service</h3>
+                    <p data-key="section2_2Content">The Service is automated and based on parameters defined solely by the User. The Company does not exercise legal or business discretion regarding the validity or collection of specific debts.</p>
+                </div>
+            </div>
+
+            <!-- Section 3: User Compliance -->
+            <div class="section">
+                <h2 data-key="section3Title">3. User Representations and Compliance</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section3_1Title">3.1. Legality of Debt</h3>
+                    <p data-key="section3_1Content">The User represents and warrants that all data uploaded is accurate and that the underlying debts are legally valid and enforceable.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section3_2Title">3.2. Communication Consent</h3>
+                    <p data-key="section3_2Content">The User bears sole responsibility for obtaining mandatory prior consent ("Opt-in") from Debtors to receive automated communications via Instant Messaging (e.g., WhatsApp), SMS, or Email, in accordance with the Israeli Communications Law (1982) and international anti-spam standards (e.g., GDPR ePrivacy).</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section3_3Title">3.3. Fair Debt Collection</h3>
+                    <p data-key="section3_3Content">The User shall comply with the Consumer Protection Law (Fair Debt Collection) and warrants that the Service will not be used to harass, mislead, or violate the privacy of any Debtor beyond the scope permitted by law.</p>
+                </div>
+            </div>
+
+            <!-- Section 4: Data Privacy -->
+            <div class="section">
+                <h2 data-key="section4Title">4. Data Privacy and Processing</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section4_1Title">4.1. Data Roles</h3>
+                    <p data-key="section4_1Content">In accordance with the Protection of Privacy Regulations (Data Security), 2017, the User is the "Data Controller" (owner of the database) and the Company is the "Data Processor" (holder of the database).</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section4_2Title">4.2. Sub-Processors</h3>
+                    <p data-key="section4_2Content">The User grants the Company a general authorization to utilize third-party sub-processors (e.g., cloud storage, messaging APIs, and automation engines) to facilitate the Service.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section4_3Title">4.3. Data Integrity</h3>
+                    <p data-key="section4_3Content">While the Company employs industry-standard security measures, it shall not be held liable for "Force Majeure" technological events or unauthorized breaches beyond its reasonable control.</p>
+                </div>
+            </div>
+
+            <!-- Section 5: Third-Party Infrastructure -->
+            <div class="section">
+                <h2 data-key="section5Title">5. Third-Party Infrastructure and APIs</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section5_1Title">5.1. Third-Party Integrations</h3>
+                    <p data-key="section5_1Content">The Service relies on integrations with third-party platforms for data orchestration and messaging.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section5_2Title">5.2. Service Limitations</h3>
+                    <p data-key="section5_2Content">The Company shall not be liable for any service interruptions, downtimes, or modifications in the terms of service of such third-party providers.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section5_3Title">5.3. External Infrastructure</h3>
+                    <p data-key="section5_3Content">The User waives any claims against the Company for delays or data synchronization errors originating from external infrastructure.</p>
+                </div>
+            </div>
+
+            <!-- Section 6: Liability -->
+            <div class="section">
+                <h2 data-key="section6Title">6. Limitation of Liability and Indemnification</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section6_1Title">6.1. "As-Is" Basis</h3>
+                    <p data-key="section6_1Content">The Service is provided on an "As-Is" and "As-Available" basis. The Company does not guarantee successful debt recovery.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section6_2Title">6.2. Liability Cap</h3>
+                    <p data-key="section6_2Content">To the maximum extent permitted by law, the Company's total liability for any claim arising out of this Agreement shall not exceed the total fees paid by the User to the Company during the six (6) months preceding the event giving rise to the claim.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section6_3Title">6.3. Indemnification</h3>
+                    <p data-key="section6_3Content">The User agrees to indemnify and hold the Company harmless from any third-party claims, damages, or legal expenses (including Debtor claims) resulting from the User's breach of this Agreement or applicable law.</p>
+                </div>
+            </div>
+
+            <!-- Section 7: Governing Law -->
+            <div class="section">
+                <h2 data-key="section7Title">7. Governing Law and Jurisdiction</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section7_1Title">7.1. Governing Law</h3>
+                    <p data-key="section7_1Content">This Agreement shall be governed by and construed in accordance with the Laws of the State of Israel.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section7_2Title">7.2. Jurisdiction</h3>
+                    <p data-key="section7_2Content">Any dispute arising out of or in connection with this Agreement shall be subject to the exclusive jurisdiction of the competent courts of Tel Aviv-Yafo, Israel.</p>
+                </div>
+            </div>
+
+            <!-- Section 8: Governing Law and Jurisdiction (Hebrew Only) -->
+            <div class="section section8-container">
+                <h2 data-key="section8Title">8. Governing Law and Jurisdiction</h2>
+                
+                <div class="subsection">
+                    <h3 data-key="section8_1Title">8.1. Governing Law</h3>
+                    <p data-key="section8_1Content">This Agreement shall be governed by and construed in accordance with the Laws of the State of Israel only.</p>
+                </div>
+
+                <div class="subsection">
+                    <h3 data-key="section8_2Title">8.2. Jurisdiction</h3>
+                    <p data-key="section8_2Content">The exclusive jurisdiction for any dispute arising from this agreement shall be with the competent courts of the city of Tel Aviv-Yafo.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="terms-footer">
+            <div class="checkbox-container">
+                <input type="checkbox" id="agreeCheckbox" required>
+                <label for="agreeCheckbox" data-key="agreeText">I have read and agree to the Terms and Conditions</label>
+            </div>
+            
+            <div class="button-group">
+                <a href="javascript:history.back()" class="btn btn-back" data-key="backBtn">Go Back</a>
+                <button onclick="handleContinue()" class="btn btn-continue" data-key="continueBtn" id="continueBtn" disabled>Continue to Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Switcher Scripts -->
+    <script src="js/translations.js?v=4.0&t=202601182400"></script>
+    <script src="js/production-language-switcher.js?v=1.1"></script>
+
+    <script>
+        console.log('=== TERMS PAGE INITIALIZATION STARTING ===');
+        console.log('Translations loaded:', !!window.translations);
+        console.log('Language switcher loaded:', !!window.languageSwitcher);
+        
+        // Handle checkbox state
+        document.getElementById('agreeCheckbox').addEventListener('change', function() {
+            document.getElementById('continueBtn').disabled = !this.checked;
+        });
+
+        // Handle continue button
+        function handleContinue() {
+            if (document.getElementById('agreeCheckbox').checked) {
+                // Get plan from URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const plan = urlParams.get('plan');
+                const amount = urlParams.get('amount');
+                
+                // Redirect to payment with plan parameters
+                if (plan && amount) {
+                    window.location.href = `payment/payment.html?plan=${plan}&amount=${amount}`;
+                } else {
+                    // Default fallback
+                    window.location.href = 'payment/payment.html?plan=starter&amount=1';
+                }
+            }
+        }
+
+        // Initialize language switcher when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial language from localStorage or default to Hebrew
+            const savedLang = localStorage.getItem('selectedLanguage') || 'he';
+            
+            // Update HTML attributes
+            document.documentElement.lang = savedLang;
+            document.documentElement.dir = savedLang === 'he' ? 'rtl' : 'ltr';
+            
+            // Update button states
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.id.includes(savedLang)) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Set up language switching
+            document.getElementById('lang-he').addEventListener('click', function() {
+                setLanguage('he');
+            });
+            
+            document.getElementById('lang-en').addEventListener('click', function() {
+                setLanguage('en');
+            });
+            
+            // Initial language update
+            function initializeLanguage() {
+                console.log('=== INITIALIZING LANGUAGE ===');
+                console.log('Target language:', savedLang);
+                console.log('window.languageSwitcher available:', !!window.languageSwitcher);
+                console.log('window.translations available:', !!window.translations);
+                
+                if (window.languageSwitcher && window.languageSwitcher.setLanguage) {
+                    console.log('Using languageSwitcher.setLanguage()');
+                    window.languageSwitcher.setLanguage(savedLang);
+                } else if (window.translations) {
+                    console.log('Using manual translation update');
+                    // Manual translation update if languageSwitcher not ready
+                    document.querySelectorAll('[data-key]').forEach(element => {
+                        const key = element.getAttribute('data-key');
+                        if (window.translations[savedLang] && window.translations[savedLang][key]) {
+                            element.textContent = window.translations[savedLang][key];
+                            console.log(`Updated ${key}:`, window.translations[savedLang][key]);
+                        }
+                    });
+                    console.log('Manual translation completed for terms page');
+                } else {
+                    console.log('Neither languageSwitcher nor translations ready, retrying in 200ms...');
+                    setTimeout(initializeLanguage, 200);
+                }
+            }
+            
+            // Try immediate initialization
+            console.log('Starting immediate initialization...');
+            initializeLanguage();
+        });
+
+        function setLanguage(lang) {
+            // Update localStorage
+            localStorage.setItem('selectedLanguage', lang);
+            
+            // Update HTML attributes
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+            
+            // Update button states
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.id.includes(lang)) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Use language switcher if available
+            if (window.languageSwitcher && window.languageSwitcher.setLanguage) {
+                window.languageSwitcher.setLanguage(lang);
+            } else {
+                console.log('Language switcher not ready, trying again in 100ms');
+                setTimeout(() => {
+                    if (window.languageSwitcher && window.languageSwitcher.setLanguage) {
+                        window.languageSwitcher.setLanguage(lang);
+                    }
+                }, 100);
+            }
+            
+            console.log('Terms page language set to:', lang);
+        }
+    </script>
+</body>
+</html>

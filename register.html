@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="registerTitle">Register - תגבהלי</title>
+    <link rel="stylesheet" href="styles.css?v=4.7&t=202512252200">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="airtable-config.js"></script>
+</head>
+
+<body class="auth-page">
+    <main class="auth-main">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="language-switcher">
+                    <button id="lang-en" class="lang-btn active">EN</button>
+                    <button id="lang-he" class="lang-btn">עב</button>
+                </div>
+                <button id="logout-btn" style="background: #dc2626; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; display: none; margin-top: 10px;">Logout</button>
+                <div class="auth-header">
+                    <h1 data-key="registerHeader">Create Your Account</h1>
+                    <p data-key="registerSubheader">Join thousands of users making smarter decisions</p>
+                </div>
+
+                <!-- USING FIREBASE CLOUD FUNCTIONS FOR SECURE AIRTABLE INTEGRATION -->
+
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="firstName" data-key="firstNameLabel">First Name (Optional)</label>
+                        <input type="text" id="firstName" name="firstName" data-placeholder-key="firstNamePlaceholder" placeholder="Enter your first name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName" data-key="lastNameLabel">Last Name (Optional)</label>
+                        <input type="text" id="lastName" name="lastName" data-placeholder-key="lastNamePlaceholder" placeholder="Enter your last name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" data-key="emailLabel">Email Address</label>
+                        <input type="email" id="email" name="email" required data-placeholder-key="emailPlaceholder" placeholder="Enter your email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" data-key="passwordLabel">Password</label>
+                        <input type="password" id="password" name="password" required minlength="6" data-placeholder-key="passwordPlaceholder" placeholder="Create a strong password">
+                        <div class="password-strength" id="password-strength" style="display: none;">
+                            <div class="strength-indicator">
+                                <div class="strength-bar" id="strength-1"></div>
+                                <div class="strength-bar" id="strength-2"></div>
+                                <div class="strength-bar" id="strength-3"></div>
+                                <div class="strength-bar" id="strength-4"></div>
+                            </div>
+                            <ul class="strength-requirements">
+                                <li id="req-length">At least 6 characters</li>
+                                <li id="req-upper">One uppercase letter</li>
+                                <li id="req-lower">One lowercase letter</li>
+                                <li id="req-number">One number</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" data-key="confirmPasswordLabel">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required data-placeholder-key="confirmPasswordPlaceholder" placeholder="Confirm your password">
+                    </div>
+
+                    <div id="error-message" class="error-message" style="display: none;"></div>
+                    <div id="success-message" class="success-message" style="display: none;"></div>
+
+                    <button type="submit" class="btn btn-primary btn-full" data-key="registerBtn">
+                        <span class="btn-text">Create Account</span>
+                        <div class="btn-loader" style="display: none;"></div>
+                    </button>
+
+                    <div class="auth-divider">
+                        <span data-key="orText">OR</span>
+                    </div>
+
+                    <button type="button" id="google-signup" class="btn btn-google btn-full">
+                        <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <span data-key="googleSignUp">Sign up with Google</span>
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        <span data-key="hasAccountText">Already have an account?</span>
+                        <a href="login.html" data-key="signInLink">Sign in here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Language Switcher JavaScript -->
+    <script src="js/translations.js?v=3.0&t=202601182200"></script>
+    <script src="js/language-switcher.js?v=3.0&t=202601182200"></script>
+    <script src="js/production-language-switcher.js?v=1.0"></script>
+    
+    <!-- Fallback Language Switcher for Production -->
+    <script>
+        // Inline fallback language switcher that always works
+        window.fallbackLanguageSwitcher = {
+            setLanguage: function(lang) {
+                console.log('Setting language to:', lang);
+                
+                // Update document language and direction
+                document.documentElement.lang = lang;
+                document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+                
+                // Store language preference
+                localStorage.setItem('selectedLanguage', lang);
+                
+                // Update all elements with data-key attributes
+                if (window.translations && window.translations[lang]) {
+                    document.querySelectorAll('[data-key]').forEach(element => {
+                        const key = element.getAttribute('data-key');
+                        if (window.translations[lang][key]) {
+                            element.textContent = window.translations[lang][key];
+                        }
+                    });
+                    
+                    // Update placeholder attributes
+                    document.querySelectorAll('[data-placeholder-key]').forEach(element => {
+                        const key = element.getAttribute('data-placeholder-key');
+                        if (window.translations[lang][key]) {
+                            element.placeholder = window.translations[lang][key];
+                        }
+                    });
+                }
+                
+                // Update button states
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.id.includes(lang)) {
+                        btn.classList.add('active');
+                    }
+                });
+            },
+            
+            init: function() {
+                console.log('Initializing fallback language switcher');
+                
+                // Set up click handlers
+                document.querySelectorAll('.lang-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const lang = e.target.id.replace('lang-', '');
+                        console.log('Language button clicked:', lang);
+                        this.setLanguage(lang);
+                    });
+                });
+                
+                // Set initial language
+                const savedLang = localStorage.getItem('selectedLanguage') || 'en';
+                this.setLanguage(savedLang);
+            }
+        };
+        
+        // Wait for DOM and try multiple initialization approaches
+        function initLanguageSystem() {
+            // Try main language switcher first
+            if (typeof LanguageSwitcher !== 'undefined' && window.translations) {
+                try {
+                    window.languageSwitcher = new LanguageSwitcher();
+                    console.log('✅ Main LanguageSwitcher initialized');
+                    return;
+                } catch (error) {
+                    console.warn('Main LanguageSwitcher failed:', error);
+                }
+            }
+            
+            // Use fallback if main switcher not available
+            console.log('Using fallback language switcher');
+            window.languageSwitcher = window.fallbackLanguageSwitcher;
+            window.fallbackLanguageSwitcher.init();
+        }
+        
+        // Multiple initialization attempts
+        document.addEventListener('DOMContentLoaded', initLanguageSystem);
+        window.addEventListener('load', initLanguageSystem);
+        setTimeout(initLanguageSystem, 500);
+        setTimeout(initLanguageSystem, 1000);
+        setTimeout(initLanguageSystem, 2000);
+    </script>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
+        import { getAnalytics } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBqx3EtVU7Mb5rNnz8ZB8EquVAodayKQLE",
+            authDomain: "tigveli-4765a.firebaseapp.com",
+            projectId: "tigveli-4765a",
+            storageBucket: "tigveli-4765a.firebasestorage.app",
+            messagingSenderId: "819543094494",
+            appId: "1:819543094494:web:1cc9ab5467fca55feebe4f",
+            measurementId: "G-5K7ZR0T9PZ"
+        };
+
+        // Initialize Firebase
+        console.log('Initializing Firebase...');
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+        console.log('Firebase initialized successfully');
+
+        // Configure Google provider
+        googleProvider.addScope('email');
+        googleProvider.addScope('profile');
+        googleProvider.setCustomParameters({ 'prompt': 'select_account' });
+
+        // Check for redirect result on page load
+        window.addEventListener('load', async () => {
+            try {
+                const result = await getRedirectResult(auth);
+                if (result) {
+                    console.log('Google redirect successful:', result.user);
+                    showSuccess('✅ Account created successfully! Redirecting to subscription...');
+
+                    // Store user data for payment page and later creditor creation
+                    const displayName = result.user.displayName || '';
+                    const nameParts = displayName.split(' ');
+                    const firstName = nameParts[0] || '';
+                    const lastName = nameParts.slice(1).join(' ') || '';
+
+                    localStorage.setItem('newUserEmail', result.user.email);
+                    localStorage.setItem('newUserFirstName', firstName);
+                    localStorage.setItem('newUserLastName', lastName);
+
+                    // Get plan from URL parameters to pass to terms page
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const plan = urlParams.get('ref');
+                    let termsUrl = 'terms.html';
+
+                    if (plan === 'starter') {
+                        termsUrl += '?plan=starter&amount=1';
+                    } else if (plan === 'professional') {
+                        termsUrl += '?plan=professional&amount=54';
+                    } else {
+                        // Default to starter plan
+                        termsUrl += '?plan=starter&amount=1';
+                    }
+
+                    setTimeout(() => {
+                        window.location.href = termsUrl;
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('Redirect result error:', error);
+                showError(`❌ Authentication failed: ${error.message}`);
+            }
+        });
+
+        // Check if user is already logged in and show logout option
+        onAuthStateChanged(auth, (user) => {
+            const logoutBtn = document.getElementById('logout-btn');
+            if (user && logoutBtn) {
+                logoutBtn.style.display = 'block';
+                logoutBtn.textContent = `Logout (${user.email})`;
+            } else if (logoutBtn) {
+                logoutBtn.style.display = 'none';
+            }
+        });
+
+        // Add logout functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async () => {
+                    try {
+                        await signOut(auth);
+                        showSuccess('✅ Logged out successfully!');
+                        setTimeout(() => location.reload(), 1000);
+                    } catch (error) {
+                        showError('❌ Logout failed: ' + error.message);
+                    }
+                });
+            }
+        });
+
+        // AIRTABLE API INTEGRATION
+        // Function to create Creditor and User records in Airtable
+        async function createAirtableRecords(email, firstName = '', lastName = '') {
+            console.log('🔄 Creating records in Airtable for:', email);
+
+            // Check if Airtable config is available
+            if (!window.AIRTABLE_CONFIG) {
+                console.error('❌ Airtable configuration not loaded');
+                throw new Error('Airtable configuration not loaded');
+            }
+
+            const config = window.AIRTABLE_CONFIG;
+            console.log('🔑 Using API Key:', config.API_KEY ? 'CONFIGURED' : 'MISSING');
+            console.log('🗂️ Using Base ID:', config.BASE_ID);
+            
+            // Use provided names or extract from email
+            const emailPrefix = email.split('@')[0];
+            const nameParts = emailPrefix.split(/[._-]/);
+            const finalFirstName = firstName || nameParts[0] || emailPrefix;
+            const finalLastName = lastName || nameParts[1] || '';
+            const creditorName = firstName && lastName ? `${firstName} ${lastName}`.trim() : emailPrefix;
+
+            try {
+                // Create Creditor record in Creditors table
+                console.log('📝 Creating Creditor record for:', creditorName);
+                const creditorRequestBody = {
+                    records: [{
+                        fields: {
+                            'Creditor Name': creditorName,
+                            'First Name': finalFirstName,
+                            'Last Name': finalLastName,
+                            'Email': email
+                        }
+                    }]
+                };
+
+                console.log('📤 Creditor request body:', JSON.stringify(creditorRequestBody, null, 2));
+
+                const creditorResponse = await fetch(`https://api.airtable.com/v0/${config.BASE_ID}/Creditors`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${config.API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(creditorRequestBody)
+                });
+
+                console.log('📥 Creditor Response status:', creditorResponse.status);
+
+                if (!creditorResponse.ok) {
+                    const responseText = await creditorResponse.text();
+                    console.error('❌ Failed to create Creditor:', creditorResponse.status, responseText);
+                    throw new Error(`Failed to create Creditor: ${creditorResponse.status} - ${responseText}`);
+                }
+
+                const creditorData = await creditorResponse.json();
+                console.log('✅ Creditor created successfully:', creditorData);
+                
+                // Now create User record for dashboard access
+                console.log('📝 Creating User record for dashboard access...');
+                const creditorId = creditorData.records[0].id;
+                
+                const userRequestBody = {
+                    records: [{
+                        fields: {
+                            [config.USER_FIELDS.NAME]: creditorName,
+                            [config.USER_FIELDS.EMAIL]: email,
+                            [config.USER_FIELDS.DASHBOARD_URL]: `https://airtable.com/appPjrGLph0617HyE/tblvNnGhCIC9EeXoL/viw9BlhMZD7AUKcE0?filterByFormula={Creditor ID}='${creditorId}'&blocks=hide`,
+                            [config.USER_FIELDS.ASSOCIATED_CREDITORS]: [creditorId]
+                        }
+                    }]
+                };
+                
+                console.log('📤 User request body:', JSON.stringify(userRequestBody, null, 2));
+                
+                const userResponse = await fetch(`https://api.airtable.com/v0/${config.BASE_ID}/${config.TABLES.USERS}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${config.API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userRequestBody)
+                });
+                
+                if (!userResponse.ok) {
+                    const responseText = await userResponse.text();
+                    console.error('❌ Failed to create User record:', userResponse.status, responseText);
+                    // Don't throw here - Creditor was created successfully
+                    console.log('⚠️ Creditor created but User record creation failed');
+                } else {
+                    const userData = await userResponse.json();
+                    console.log('✅ User record created successfully:', userData);
+                }
+                
+                return creditorData;
+            } catch (error) {
+                console.error('❌ Error creating Creditor record:', error);
+                throw error;
+            }
+        }
+        
+        // Utility functions
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function validatePassword(password) {
+            const minLength = password.length >= 6;
+            const hasUpper = /[A-Z]/.test(password);
+            const hasLower = /[a-z]/.test(password);
+            const hasNumber = /\d/.test(password);
+            return {
+                valid: minLength && hasUpper && hasLower && hasNumber,
+                minLength,
+                hasUpper,
+                hasLower,
+                hasNumber
+            };
+        }
+
+        function showError(message) {
+            const errorMessage = document.getElementById('error-message');
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        function showSuccess(message) {
+            const successMessage = document.getElementById('success-message');
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+        }
+
+        function hideMessages() {
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('success-message').style.display = 'none';
+        }
+
+        function setLoading(button, isLoading) {
+            if (!button) {
+                console.error('❌ Submit button not found!');
+                return;
+            }
+            
+            const btnText = button.querySelector('.btn-text');
+            const btnLoader = button.querySelector('.btn-loader');
+            console.log('🔄 Setting loading state:', isLoading, 'Button:', button);
+            
+            if (isLoading) {
+                if (btnText) btnText.style.display = 'none';
+                if (btnLoader) btnLoader.style.display = 'block';
+                button.disabled = true;
+                button.innerHTML = '🔄 Processing...';
+            } else {
+                if (btnText) btnText.style.display = 'block';
+                if (btnLoader) btnLoader.style.display = 'none';
+                button.disabled = false;
+                button.innerHTML = '<span class="btn-text">Create Account</span><div class="btn-loader" style="display: none;"></div>';
+            }
+        }
+
+        // Google Sign-up handler
+        async function handleGoogleSignup() {
+            const googleBtn = document.getElementById('google-signup');
+            console.log('Google signup button clicked!');
+            
+            if (!googleBtn) {
+                console.error('Google signup button not found!');
+                return;
+            }
+            
+            setLoading(googleBtn, true);
+            hideMessages();
+            
+            try {
+                console.log('Attempting Google authentication with popup...');
+                const result = await signInWithPopup(auth, googleProvider);
+                console.log('Google sign-up successful:', result.user);
+                showSuccess('✅ Account created successfully! Redirecting to subscription...');
+
+                // Store user data for payment page and later creditor creation
+                const displayName = result.user.displayName || '';
+                const nameParts = displayName.split(' ');
+                const firstName = nameParts[0] || '';
+                const lastName = nameParts.slice(1).join(' ') || '';
+
+                localStorage.setItem('newUserEmail', result.user.email);
+                localStorage.setItem('newUserFirstName', firstName);
+                localStorage.setItem('newUserLastName', lastName);
+
+                // Get plan from URL parameters to pass to terms page
+                const urlParams = new URLSearchParams(window.location.search);
+                const plan = urlParams.get('ref');
+                let termsUrl = 'terms.html';
+
+                if (plan === 'starter') {
+                    termsUrl += '?plan=starter&amount=1';
+                } else if (plan === 'professional') {
+                    termsUrl += '?plan=professional&amount=54';
+                } else {
+                    // Default to starter plan
+                    termsUrl += '?plan=starter&amount=1';
+                }
+
+                setTimeout(() => {
+                    window.location.href = termsUrl;
+                }, 2000);
+            } catch (error) {
+                console.error('Google sign-up error:', error);
+                
+                if (error.code === 'auth/popup-blocked') {
+                    console.log('Popup blocked, trying redirect method...');
+                    showError('🔄 Popup blocked. Redirecting to Google sign-in page...');
+                    
+                    try {
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (redirectError) {
+                        console.error('Redirect error:', redirectError);
+                        showError('❌ Both popup and redirect failed. Please check your browser settings.');
+                        setLoading(googleBtn, false);
+                        return;
+                    }
+                }
+                
+                let errorText = 'Google sign-up failed. Please try again.';
+                
+                switch (error.code) {
+                    case 'auth/popup-closed-by-user':
+                        errorText = '❌ Sign-up window was closed. Please try again.';
+                        break;
+                    case 'auth/account-exists-with-different-credential':
+                        errorText = '⚠️ An account with this email already exists. Please use the login page instead.';
+                        break;
+                    case 'auth/configuration-not-found':
+                        errorText = '⚙️ Google authentication is not configured. Please enable Google provider in Firebase Console.';
+                        break;
+                    case 'auth/operation-not-allowed':
+                        errorText = '🔒 Google sign-up is not enabled. Please enable Google provider in Firebase Console.';
+                        break;
+                    case 'auth/unauthorized-domain':
+                        errorText = '🌐 This domain is not authorized. Please add localhost:8000 to Firebase authorized domains.';
+                        break;
+                    case 'auth/network-request-failed':
+                        errorText = '🌍 Network error. Please check your internet connection.';
+                        break;
+                    default:
+                        errorText = `❌ Google sign-up error: ${error.message}`;
+                }
+                
+                showError(errorText);
+                setLoading(googleBtn, false);
+            }
+        }
+
+        // Google Sign-up event listener
+        document.addEventListener('DOMContentLoaded', function() {
+            const googleBtn = document.getElementById('google-signup');
+            if (googleBtn) {
+                console.log('Google signup button found, adding event listener');
+                googleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Google button clicked - event triggered');
+                    handleGoogleSignup();
+                });
+                
+                // Add visual feedback
+                googleBtn.addEventListener('mousedown', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                
+                googleBtn.addEventListener('mouseup', function() {
+                    this.style.transform = '';
+                });
+            } else {
+                console.error('Google signup button not found in DOM!');
+            }
+        });
+
+        // Handle form submission - Firebase + Airtable Integration
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            console.log('🔍 REGISTRATION DEBUG:');
+            console.log('First Name:', firstName);
+            console.log('Last Name:', lastName);
+            console.log('Email:', email);
+
+            hideMessages();
+            
+            // Enhanced client-side validation
+            if (!email) {
+                showError('Please enter your email address.');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showError('Please enter a valid email address.');
+                return;
+            }
+            
+            if (!password) {
+                showError('Please enter a password.');
+                return;
+            }
+            
+            const passwordValidation = validatePassword(password);
+            if (!passwordValidation.valid) {
+                let errorMsg = 'Password must contain:';
+                if (!passwordValidation.minLength) errorMsg += ' at least 6 characters,';
+                if (!passwordValidation.hasUpper) errorMsg += ' uppercase letter,';
+                if (!passwordValidation.hasLower) errorMsg += ' lowercase letter,';
+                if (!passwordValidation.hasNumber) errorMsg += ' number,';
+                errorMsg = errorMsg.slice(0, -1) + '.';
+                showError(errorMsg);
+                return;
+            }
+            
+            if (!confirmPassword) {
+                showError('Please confirm your password.');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('Passwords do not match.');
+                return;
+            }
+            
+            if (!firstName && !lastName) {
+                showError('Please enter at least your first name or last name.');
+                return;
+            }
+            
+            setLoading(submitBtn, true);
+            
+            try {
+                console.log('🔥 Creating Firebase account...');
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                console.log('✅ Firebase Registration successful:', userCredential.user);
+
+                // Now create creditor record in Airtable
+                showSuccess('🔄 Creating your creditor profile...');
+                
+                try {
+                    const API_BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+                        ? 'http://localhost:3000/api'
+                        : 'https://tigveli-production.up.railway.app/api';
+                    
+                    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            firstName: firstName || '',
+                            lastName: lastName || '',
+                            email: email,
+                            name: `${firstName} ${lastName}`.trim() || email.split('@')[0]
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        console.log('✅ Creditor record created in Airtable:', result);
+                        showSuccess('✅ Account and profile created successfully! Redirecting to login...');
+                    } else {
+                        console.warn('⚠️ Creditor record creation failed, but Firebase account exists');
+                        showSuccess('✅ Account created successfully! Redirecting to login...');
+                    }
+                } catch (airtableError) {
+                    console.error('❌ Failed to create creditor record:', airtableError);
+                    showSuccess('✅ Account created successfully! Redirecting to login...');
+                }
+
+                // Store user data for redirect to secure dashboard
+                localStorage.setItem('userEmail', email);
+                localStorage.setItem('userFirstName', firstName);
+                localStorage.setItem('userLastName', lastName);
+                localStorage.setItem('firebaseUID', userCredential.user.uid);
+                
+                // Clear form and redirect to terms
+                document.getElementById('registerForm').reset();
+                
+                setTimeout(() => {
+                    window.location.href = 'terms.html';
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                let errorText = 'An error occurred. Please try again.';
+                
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        errorText = 'An account with this email already exists.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorText = 'Please enter a valid email address.';
+                        break;
+                    case 'auth/weak-password':
+                        errorText = 'Password is too weak. Please choose a stronger password.';
+                        break;
+                }
+                
+                showError(errorText);
+                setLoading(submitBtn, false);
+            }
+
+        });
+
+        // Helper function for password strength calculation
+        function calculatePasswordStrength(validation) {
+            let strength = 0;
+            if (validation.minLength) strength++;
+            if (validation.hasUpper) strength++;
+            if (validation.hasLower) strength++;
+            if (validation.hasNumber) strength++;
+            return strength;
+        }
+
+        // Real-time password strength validation
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthDiv = document.getElementById('password-strength');
+            
+            if (password.length > 0) {
+                strengthDiv.style.display = 'block';
+                const validation = validatePassword(password);
+                const strength = calculatePasswordStrength(validation);
+                
+                // Update strength bars
+                for (let i = 1; i <= 4; i++) {
+                    const bar = document.getElementById(`strength-${i}`);
+                    bar.className = 'strength-bar';
+                    if (i <= strength) {
+                        if (strength <= 2) {
+                            bar.classList.add('weak');
+                        } else if (strength <= 3) {
+                            bar.classList.add('medium');
+                        } else {
+                            bar.classList.add('strong');
+                        }
+                    }
+                }
+                
+                // Update requirements
+                document.getElementById('req-length').className = validation.minLength ? 'valid' : '';
+                document.getElementById('req-upper').className = validation.hasUpper ? 'valid' : '';
+                document.getElementById('req-lower').className = validation.hasLower ? 'valid' : '';
+                document.getElementById('req-number').className = validation.hasNumber ? 'valid' : '';
+                
+                // Update input styling
+                this.className = validation.valid ? 'success' : 'error';
+            } else {
+                strengthDiv.style.display = 'none';
+                this.className = '';
+            }
+        });
+
+        // Real-time password confirmation validation
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword && password !== confirmPassword) {
+                this.setCustomValidity('Passwords do not match');
+                this.className = 'error';
+            } else {
+                this.setCustomValidity('');
+                this.className = confirmPassword ? 'success' : '';
+            }
+        });
+
+        // Make auth available globally for other scripts
+        window.firebaseAuth = auth; 
+    </script>
+
+    <script>
+        // Simple Language Switcher initialization for register page
+        let languageSwitcher = null;
+
+        function initializeLanguageSwitcher() {
+            console.log('🔄 Initializing language switcher...');
+            
+            // Check if translations and LanguageSwitcher are loaded
+            if (typeof window.translations === 'undefined') {
+                console.log('❌ Translations not loaded yet, retrying...');
+                setTimeout(initializeLanguageSwitcher, 100);
+                return;
+            }
+            
+            if (typeof LanguageSwitcher === 'undefined') {
+                console.log('❌ LanguageSwitcher class not loaded yet, retrying...');
+                setTimeout(initializeLanguageSwitcher, 100);
+                return;
+            }
+            
+            // Initialize language switcher
+            if (!languageSwitcher) {
+                try {
+                    languageSwitcher = new LanguageSwitcher();
+                    window.languageSwitcher = languageSwitcher;
+                    console.log('✅ Language switcher initialized successfully');
+                    
+                    // Update page elements with current language immediately
+                    const currentLang = languageSwitcher.getCurrentLanguage();
+                    console.log('🌐 Current language:', currentLang);
+                    
+                    // Force update all translatable elements
+                    updateTranslatableElements(currentLang);
+                    
+                } catch (error) {
+                    console.error('❌ Error initializing language switcher:', error);
+                }
+            }
+        }
+
+        function updateTranslatableElements(lang) {
+            const translations = window.translations;
+            if (!translations || !translations[lang]) {
+                console.error('❌ No translations available for language:', lang);
+                return;
+            }
+            
+            console.log('🔄 Updating elements for language:', lang);
+            let updateCount = 0;
+            
+            // Update elements with data-key attributes
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                    updateCount++;
+                } else {
+                    console.warn(`⚠️ Missing translation for key: ${key} in language: ${lang}`);
+                }
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-placeholder-key]').forEach(element => {
+                const key = element.getAttribute('data-placeholder-key');
+                if (translations[lang][key]) {
+                    element.placeholder = translations[lang][key];
+                    updateCount++;
+                }
+            });
+            
+            // Update document direction and language
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+            
+            // Update body class for styling
+            if (lang === 'he') {
+                document.body.classList.add('rtl');
+            } else {
+                document.body.classList.remove('rtl');
+            }
+            
+            console.log(`✅ Updated ${updateCount} elements for language: ${lang}`);
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', initializeLanguageSwitcher);
+        
+        // Also try after page load
+        window.addEventListener('load', initializeLanguageSwitcher);
+        
+        // Fallback with delay
+        setTimeout(initializeLanguageSwitcher, 500);
+    </script>
+
+    <script>
+                // Initialize page functionality
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Focus on first input for better UX
+                    const firstInput = document.querySelector('input[type="text"], input[type="email"]');
+                    if (firstInput) {
+                        firstInput.focus();
+                    }
+                });
+            </script>
+</body>
+
+</html>

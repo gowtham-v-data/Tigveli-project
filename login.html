@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="loginTitle">Login - Tigveli</title>
+    <link rel="stylesheet" href="styles.css?v=4.7&t=202512252200">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="auth-page">
+    <main class="auth-main">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="language-switcher">
+                    <button id="lang-en" class="lang-btn active">EN</button>
+                    <button id="lang-he" class="lang-btn">עב</button>
+                </div>
+                <div class="auth-header">
+                    <h1 data-key="loginHeader">Welcome Back</h1>
+                    <p data-key="loginSubheader">Sign in to access your dashboard</p>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="email" data-key="emailLabel">Email Address</label>
+                        <input type="email" id="email" name="email" required data-placeholder-key="emailPlaceholder" placeholder="Enter your email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" data-key="passwordLabel">Password</label>
+                        <input type="password" id="password" name="password" required data-placeholder-key="loginPasswordPlaceholder" placeholder="Enter your password">
+                    </div>
+
+                    <div id="error-message" class="error-message" style="display: none;"></div>
+                    <div id="success-message" class="success-message" style="display: none;"></div>
+
+                    <button type="submit" class="btn btn-primary btn-full" data-key="loginBtn">
+                        <span class="btn-text">Sign In</span>
+                        <div class="btn-loader" style="display: none;"></div>
+                    </button>
+
+                    <div class="auth-divider">
+                        <span data-key="orText">OR</span>
+                    </div>
+
+                    <button type="button" id="google-signin" class="btn btn-google btn-full">
+                        <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <span data-key="googleSignIn">Continue with Google</span>
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        <span data-key="noAccountText">Don't have an account?</span>
+                        <a href="register.html" data-key="signUpLink">Sign up here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Language Switcher JavaScript -->
+    <script src="js/translations.js?v=3.1&t=202601182300"></script>
+    <script src="js/language-switcher.js?v=3.1&t=202601182300"></script>
+    <script src="js/production-language-switcher.js?v=1.0"></script>
+    <script src="airtable-config.js"></script>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
+        import { getAnalytics } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBqx3EtVU7Mb5rNnz8ZB8EquVAodayKQLE",
+            authDomain: "tigveli-4765a.firebaseapp.com",
+            projectId: "tigveli-4765a",
+            storageBucket: "tigveli-4765a.firebasestorage.app",
+            messagingSenderId: "819543094494",
+            appId: "1:819543094494:web:1cc9ab5467fca55feebe4f",
+            measurementId: "G-5K7ZR0T9PZ"
+        };
+        
+        // Initialize Firebase
+        console.log('Initializing Firebase...');
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+        console.log('Firebase initialized successfully');
+        
+        // Configure Google provider
+        googleProvider.addScope('email');
+        googleProvider.addScope('profile');
+        
+        // Mobile-friendly redirect function
+        function redirectToPage(url) {
+            console.log('📱 Redirecting to:', url);
+            
+            // Multiple redirect approaches for better mobile compatibility
+            try {
+                // Approach 1: Immediate redirect for mobile
+                if (/Mobi|Android/i.test(navigator.userAgent)) {
+                    console.log('📱 Mobile detected, immediate redirect');
+                    window.location.replace(url);
+                    return;
+                }
+                
+                // Approach 2: Standard redirect with shorter timeout
+                setTimeout(() => {
+                    window.location.href = url;
+                }, 500);
+                
+                // Approach 3: Backup redirect in case setTimeout fails
+                setTimeout(() => {
+                    if (window.location.href !== url) {
+                        window.location.replace(url);
+                    }
+                }, 2000);
+            } catch (error) {
+                console.error('Redirect error:', error);
+                // Fallback: immediate redirect
+                window.location.href = url;
+            }
+        }
+        
+        // Function to check user status in Airtable Users table
+        async function checkUserStatus(email) {
+            try {
+                if (!window.AIRTABLE_CONFIG) {
+                    console.log('Airtable config not loaded');
+                    return {
+                        status: 'config_error',
+                        message: 'Configuration error'
+                    };
+                }
+                
+                const config = window.AIRTABLE_CONFIG;
+                const filterFormula = encodeURIComponent(`{Email}='${email}'`);
+                const url = `https://api.airtable.com/v0/${config.BASE_ID}/${config.TABLES.USERS}?filterByFormula=${filterFormula}`;
+                
+                console.log('🔍 Checking Users table for:', email);
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${config.API_KEY}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    console.error('Failed to fetch user data:', response.status);
+                    return {
+                        status: 'api_error',
+                        message: 'Unable to verify account status'
+                    };
+                }
+                
+                const data = await response.json();
+                
+                if (data.records.length > 0) {
+                    const user = data.records[0];
+                    const dashboardURL = user.fields[config.USER_FIELDS.DASHBOARD_URL];
+                    const userName = user.fields[config.USER_FIELDS.NAME] || email;
+                    
+                    if (dashboardURL && dashboardURL.trim() !== '') {
+                        console.log('✅ User found with dashboard URL:', dashboardURL);
+                        return {
+                            status: 'dashboard_ready',
+                            dashboardURL: dashboardURL,
+                            userName: userName,
+                            message: `Welcome back, ${userName}! Redirecting to your dashboard...`
+                        };
+                    } else {
+                        console.log('⚠️ User found but dashboard not ready');
+                        return {
+                            status: 'dashboard_not_ready',
+                            userName: userName,
+                            message: `Hi ${userName}, your dashboard is not ready yet. Please contact admin for access.`
+                        };
+                    }
+                } else {
+                    console.log('❌ User not found in Users table - registration incomplete');
+                    return {
+                        status: 'registration_incomplete',
+                        message: 'Your registration is incomplete. Please try registering again or contact support.'
+                    };
+                }
+            } catch (error) {
+                console.error('Error checking user status:', error);
+                return {
+                    status: 'error',
+                    message: 'Unable to verify your account. Please try again.'
+                };
+            }
+        }
+        
+        googleProvider.setCustomParameters({
+            'prompt': 'select_account'
+        });
+        
+        // Check for redirect result on page load
+        window.addEventListener('load', async () => {
+            try {
+                const result = await getRedirectResult(auth);
+                if (result) {
+                    console.log('Google redirect successful:', result.user);
+                    showSuccess('✅ Login successful! Redirecting to dashboard...');
+                    setTimeout(() => {
+                        redirectToPage('dashboard.html');
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Redirect result error:', error);
+                showError(`❌ Authentication failed: ${error.message}`);
+            }
+        });
+        
+        // Check if user is already logged in
+        onAuthStateChanged(auth, async (user) => {
+            console.log('Auth state changed:', user ? 'User logged in' : 'User not logged in');
+            if (user) {
+                console.log('User already logged in:', user.email);
+                // Show logout option but don't auto-redirect
+                showLoggedInStatus(user.email);
+            }
+        });
+        
+        // Show logged in status
+        function showLoggedInStatus(email) {
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                // Add logout info at the top
+                const existingStatus = document.getElementById('logged-in-status');
+                if (!existingStatus) {
+                    const statusDiv = document.createElement('div');
+                    statusDiv.id = 'logged-in-status';
+                    statusDiv.style.cssText = 'background: #dcfce7; border: 2px solid #16a34a; padding: 15px; margin-bottom: 20px; border-radius: 8px; text-align: center;';
+                    statusDiv.innerHTML = `
+                        <p><strong>✅ Already logged in as:</strong> ${email}</p>
+                        <button onclick="goToDashboard()" style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; margin: 5px; cursor: pointer;">Go to Dashboard</button>
+                        <button onclick="logoutAndStay()" style="background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 6px; margin: 5px; cursor: pointer;">Logout</button>
+                        <br><small>Or use the form below to test login with different account</small>
+                    `;
+                    loginForm.parentElement.insertBefore(statusDiv, loginForm);
+                }
+            }
+        }
+        
+        // Global functions for status buttons
+        window.goToDashboard = function() {
+            redirectToPage('dashboard.html');
+        };
+        
+        window.logoutAndStay = async function() {
+            try {
+                await auth.signOut();
+                showSuccess('✅ Logged out successfully!');
+                const statusDiv = document.getElementById('logged-in-status');
+                if (statusDiv) statusDiv.remove();
+            } catch (error) {
+                showError('❌ Logout failed: ' + error.message);
+            }
+        };
+        
+        // Utility functions
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+        
+        function showError(message) {
+            const errorMessage = document.getElementById('error-message');
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+        
+        function showSuccess(message) {
+            const successMessage = document.getElementById('success-message');
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+        }
+        
+        function hideMessages() {
+            document.getElementById('error-message').style.display = 'none';
+            const successMsg = document.getElementById('success-message');
+            if (successMsg) {
+                successMsg.style.display = 'none';
+            }
+        }
+        
+        function setLoading(button, isLoading) {
+            const btnText = button.querySelector('.btn-text');
+            const btnLoader = button.querySelector('.btn-loader');
+            
+            if (isLoading) {
+                if (btnText) btnText.style.display = 'none';
+                if (btnLoader) btnLoader.style.display = 'block';
+                button.disabled = true;
+            } else {
+                if (btnText) btnText.style.display = 'block';
+                if (btnLoader) btnLoader.style.display = 'none';
+                button.disabled = false;
+            }
+        }
+        
+        // Google Sign-in with popup and redirect fallback
+        async function handleGoogleAuth() {
+            const googleBtn = document.getElementById('google-signin');
+            console.log('Google signin button clicked!');
+            setLoading(googleBtn, true);
+            hideMessages();
+            
+            // Check protocol and provide solution
+            if (window.location.protocol === 'file:') {
+                showError('⚠️ Google auth needs a web server. Starting local server... Please wait and try again in 10 seconds.');
+                setLoading(googleBtn, false);
+                // Try to help user by starting server
+                setTimeout(() => {
+                    showError('💡 To fix: Open terminal in this folder and run: python -m http.server 8000 (then open http://localhost:8000/login.html)');
+                }, 3000);
+                return;
+            }
+            
+            try {
+                console.log('Attempting Google sign-in with popup...');
+                const result = await signInWithPopup(auth, googleProvider);
+                console.log('Google sign-in successful:', result.user);
+                showSuccess('✅ Login successful! Redirecting to dashboard...');
+                setTimeout(() => {
+                    redirectToPage('dashboard.html');
+                }, 1500);
+            } catch (error) {
+                console.error('Google sign-in error:', error);
+                
+                // If popup is blocked, try redirect method automatically
+                if (error.code === 'auth/popup-blocked') {
+                    console.log('Popup blocked, trying redirect method...');
+                    showError('🔄 Popup blocked. Redirecting to Google sign-in page...');
+                    try {
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (redirectError) {
+                        console.error('Redirect error:', redirectError);
+                        showError('❌ Both popup and redirect failed. Please check your browser settings.');
+                        setLoading(googleBtn, false);
+                        return;
+                    }
+                }
+                
+                let errorText = 'Google sign-in failed. Please try again.';
+                switch (error.code) {
+                    case 'auth/popup-closed-by-user':
+                        errorText = '❌ Sign-in window was closed. Please try again.';
+                        break;
+                    case 'auth/network-request-failed':
+                        errorText = '🌍 Network error. Please check your internet connection.';
+                        break;
+                    case 'auth/configuration-not-found':
+                        errorText = '⚙️ Google authentication is not configured. Please enable Google provider in Firebase Console.';
+                        break;
+                    case 'auth/operation-not-allowed':
+                        errorText = '🔒 Google sign-in is not enabled. Please enable Google provider in Firebase Console.';
+                        break;
+                    case 'auth/unauthorized-domain':
+                        errorText = '🌐 This domain is not authorized. Please add localhost:8000 to Firebase authorized domains.';
+                        break;
+                    default:
+                        errorText = `❌ Google sign-in error: ${error.message}`;
+                }
+                showError(errorText);
+                setLoading(googleBtn, false);
+            }
+        }
+        
+        // Google Sign-in event listener with debugging
+        document.addEventListener('DOMContentLoaded', function() {
+            const googleBtn = document.getElementById('google-signin');
+            if (googleBtn) {
+                console.log('Google signin button found, adding event listener');
+                googleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Google signin button clicked - event triggered');
+                    handleGoogleAuth();
+                });
+                
+                // Add visual feedback
+                googleBtn.addEventListener('mousedown', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                googleBtn.addEventListener('mouseup', function() {
+                    this.style.transform = '';
+                });
+            } else {
+                console.error('Google signin button not found in DOM!');
+            }
+        });
+        
+        // Handle login form submission - Firebase Auth with Secure Dashboard
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            hideMessages();
+            
+            // Client-side validation
+            if (!email) {
+                showError('Please enter your email address.');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showError('Please enter a valid email address.');
+                return;
+            }
+            
+            if (!password) {
+                showError('Please enter your password.');
+                return;
+            }
+            
+            console.log('🔍 LOGIN DEBUG: Email:', email);
+            setLoading(submitBtn, true);
+            
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                console.log('✅ Firebase login successful:', userCredential.user.email);
+                
+                // Store authentication state for secure dashboard
+                localStorage.setItem('userEmail', userCredential.user.email);
+                localStorage.setItem('firebaseUID', userCredential.user.uid);
+                localStorage.setItem('authTimestamp', Date.now());
+                
+                showSuccess('✅ Login successful! Redirecting to secure dashboard...');
+                
+                // Clear form
+                document.getElementById('loginForm').reset();
+                
+                // Redirect to SECURE DASHBOARD (not regular dashboard)
+                setTimeout(() => {
+                    window.location.href = 'secure-dashboard.html';
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                
+                let errorText = 'Login failed. Please check your credentials and try again.';
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorText = 'No account found with this email address.';
+                        break;
+                    case 'auth/wrong-password':
+                        errorText = 'Incorrect password. Please try again.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorText = 'Please enter a valid email address.';
+                        break;
+                    case 'auth/too-many-requests':
+                        errorText = 'Too many failed attempts. Please try again later.';
+                        break;
+                    case 'auth/invalid-credential':
+                        errorText = 'Invalid email or password. Please check your credentials.';
+                        break;
+                }
+                
+                showError(errorText);
+                setLoading(submitBtn, false);
+            }
+        });
+        
+        // Make auth available globally for other scripts
+        window.firebaseAuth = auth;
+    </script>
+
+    <script>
+        // Validation helper
+        function checkScriptLoad() {
+            console.log('=== SCRIPT LOAD CHECK ===');
+            console.log('Translations available:', typeof window.translations !== 'undefined');
+            console.log('LanguageSwitcher class available:', typeof LanguageSwitcher !== 'undefined');
+            console.log('window.LanguageSwitcher available:', typeof window.LanguageSwitcher !== 'undefined');
+
+            if (window.translations) {
+                console.log('Available languages:', Object.keys(window.translations));
+            }
+
+            return typeof window.translations !== 'undefined' &&
+                (typeof LanguageSwitcher !== 'undefined' || typeof window.LanguageSwitcher !== 'undefined');
+        }
+
+        // Enhanced language switcher initialization
+        function initializeLanguageSwitcher() {
+            console.log('Initializing language switcher...');
+
+            // Check script loading
+            if (!checkScriptLoad()) {
+                console.log('Scripts not ready, retrying...');
+                setTimeout(initializeLanguageSwitcher, 200);
+                return;
+            }
+
+            // Use the globally available class
+            const LanguageSwitcherClass = window.LanguageSwitcher || LanguageSwitcher;
+
+            // Initialize or refresh language switcher
+            if (!window.languageSwitcher) {
+                try {
+                    window.languageSwitcher = new LanguageSwitcherClass();
+                    console.log('Language switcher created successfully');
+                } catch (error) {
+                    console.error('Error creating language switcher:', error);
+                    return;
+                }
+            } else {
+                window.languageSwitcher.setupEventListeners();
+                window.languageSwitcher.setLanguage(window.languageSwitcher.getCurrentLanguage(), false);
+                console.log('Language switcher refreshed');
+            }
+
+            // Debug: Log button states
+            const langButtons = document.querySelectorAll('.lang-btn');
+            console.log('Found language buttons:', langButtons.length);
+        }
+
+        // Force immediate check for debugging
+        setTimeout(checkScriptLoad, 100);
+
+        // Try multiple initialization methods
+        document.addEventListener('DOMContentLoaded', initializeLanguageSwitcher);
+
+        if (document.readyState !== 'loading') {
+            setTimeout(initializeLanguageSwitcher, 100);
+        }
+
+        window.addEventListener('load', initializeLanguageSwitcher);
+
+        // Fallback initialization attempts with increasing delays
+        setTimeout(initializeLanguageSwitcher, 300);
+        setTimeout(initializeLanguageSwitcher, 600);
+        setTimeout(initializeLanguageSwitcher, 1000);
+
+        // Emergency fallback - create minimal language switcher if scripts fail
+        setTimeout(() => {
+            if (!window.languageSwitcher && window.translations) {
+                console.log('Creating emergency fallback language switcher');
+
+                window.languageSwitcher = {
+                    currentLanguage: 'en',
+                    setLanguage: function(lang) {
+                        console.log('Switching to:', lang);
+                        this.currentLanguage = lang;
+
+                        // Basic element translation
+                        const elementsToTranslate = document.querySelectorAll('[data-key]');
+                        elementsToTranslate.forEach(element => {
+                            const key = element.getAttribute('data-key');
+                            if (window.translations[lang] && window.translations[lang][key]) {
+                                element.textContent = window.translations[lang][key];
+                            }
+                        });
+
+                        // Update placeholders
+                        const elementsWithPlaceholders = document.querySelectorAll('[data-placeholder-key]');
+                        elementsWithPlaceholders.forEach(element => {
+                            const key = element.getAttribute('data-placeholder-key');
+                            if (window.translations[lang] && window.translations[lang][key]) {
+                                element.placeholder = window.translations[lang][key];
+                            }
+                        });
+
+                        // Update buttons
+                        document.querySelectorAll('.lang-btn').forEach(btn => {
+                            btn.classList.toggle('active', btn.id === 'lang-' + lang);
+                        });
+
+                        // Update HTML attributes
+                        document.documentElement.lang = lang;
+                        document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+                    },
+                    getCurrentLanguage: function() {
+                        return this.currentLanguage;
+                    },
+                    setupEventListeners: function() {
+                        document.querySelectorAll('.lang-btn').forEach(button => {
+                            button.onclick = (e) => {
+                                const lang = e.target.id.replace('lang-', '');
+                                this.setLanguage(lang);
+                            };
+                        });
+                    }
+                };
+
+                // Setup the fallback
+                window.languageSwitcher.setupEventListeners();
+            }
+        }, 2000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="dashboardTitle">Dashboard - Tigveli</title>
+    <link rel="stylesheet" href="styles.css?v=4.7&t=202512252200">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar dashboard-nav">
+        <div class="nav-container">
+            <div class="nav-left">
+                <div class="logo">
+                    <h2 data-key="appName">Tigveli</h2>
+                </div>
+            </div>
+            <div class="nav-center">
+                <div class="user-info">
+                    <span data-key="welcomeText">Welcome,</span>
+                    <span id="user-email">user@example.com</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="language-switcher">
+                    <button id="lang-en" class="lang-btn active">EN</button>
+                    <button id="lang-he" class="lang-btn">עب</button>
+                </div>
+                <button id="logout-btn" class="btn btn-outline" data-key="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <h1 data-key="dashboardHeader">Your Analytics Dashboard</h1>
+                <p data-key="dashboardSubheader">You're being redirected to your personalized Airtable dashboard...</p>
+            </div>
+
+            <div class="redirect-card">
+                <div class="redirect-content">
+                    <div class="loading-spinner"></div>
+                    <h2 data-key="redirectTitle">Connecting to Your Dashboard</h2>
+                    <p data-key="redirectDescription">
+                        Please wait while we connect you to your Airtable Interface dashboard. This may take a few seconds.
+                    </p>
+                    <div class="redirect-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <p class="progress-text">
+                            <span data-key="loadingText">Loading</span>
+                            <span class="loading-dots">...</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="manual-redirect" style="display: none;">
+                    <p data-key="manualRedirectText">
+                        If you're not automatically redirected,
+                        <a href="#" id="manual-redirect-link" data-key="clickHereText">click here</a> to access your dashboard.
+                    </p>
+                </div>
+                
+                <!-- Quick Access Panel -->
+                <div class="quick-access-panel" style="margin-top: 2rem; text-align: center;">
+                    <h3 style="margin-bottom: 1rem; color: #374151;">Quick Access</h3>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <a href="https://airtable.com/appPjrGLph0617HyE/tblvNnGhCIC9EeXoL/viw9BlhMZD7AUKcE0?blocks=hide" target="_blank" class="btn btn-primary" style="background: #059669; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 8px; color: white; font-weight: 500;">
+                            📊 View Creditors in Airtable
+                        </a>
+                        <a href="https://airtable.com/appPjrGLph0617HyE/tblesgk0BPNJ4Cht6/viwoj8f3tXXEQnLxx?blocks=hide" target="_blank" class="btn btn-primary" style="background: #7c3aed; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 8px; color: white; font-weight: 500;">
+                            👥 View Users Table
+                        </a>
+                        <a href="register.html" class="btn btn-primary" style="background: #3b82f6; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 8px; color: white; font-weight: 500;">
+                            ➕ Add New Creditor
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </main>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
+        
+        // Firebase configuration - Updated to tigveli-4765a project
+        const firebaseConfig = {
+            apiKey: "AIzaSyBqx3EtVU7Mb5rNnz8ZB8EquVAodayKQLE",
+            authDomain: "tigveli-4765a.firebaseapp.com",
+            projectId: "tigveli-4765a",
+            storageBucket: "tigveli-4765a.firebasestorage.app",
+            messagingSenderId: "819543094494",
+            appId: "1:819543094494:web:1cc9ab5467fca55feebe4f",
+            measurementId: "G-5K7ZR0T9PZ"
+        };
+        
+        // Initialize Firebase
+        console.log('Dashboard - Initializing Firebase...');
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        console.log('Dashboard - Firebase initialized successfully');
+        
+        // Use the global Airtable configuration
+        const config = window.AIRTABLE_CONFIG;
+        if (!config) {
+            console.error('❌ Airtable configuration not loaded!');
+            alert('Configuration error. Please refresh the page.');
+            return;
+        }
+        
+        console.log('✅ Airtable configured with Base ID:', config.BASE_ID);
+        
+        // Function to fetch user's dashboard URL from Users table
+        async function openDashboardByEmail(email) {
+            try {
+                console.log('Fetching dashboard URL for email:', email);
+                
+                if (!config) {
+                    throw new Error('Airtable configuration not available');
+                }
+                
+                const filterFormula = encodeURIComponent(`{${config.USER_FIELDS.EMAIL}}='${email}'`);
+                const url = `https://api.airtable.com/v0/${config.BASE_ID}/${config.TABLES.USERS}?filterByFormula=${filterFormula}`;
+                console.log('Airtable API URL:', url);
+                
+                const response = await fetch(url, {
+                    headers: {
+                        Authorization: `Bearer ${config.API_KEY}`
+                    }
+                });
+                
+                console.log('API Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Airtable response data:', data);
+                
+                if (data.records.length === 0) {
+                    console.log('No user record found for email:', email);
+                    // User not in Users table, redirect to register to create their account
+                    alert("You're not registered yet. Please register first to get access to your dashboard.");
+                    window.location.href = 'register.html';
+                    return;
+                }
+                
+                const userRecord = data.records[0].fields;
+                const userName = userRecord[config.USER_FIELDS.NAME] || 'Unknown User';
+                const dashboardURL = userRecord[config.USER_FIELDS.DASHBOARD_URL];
+                
+                // Update the displayed name with the name from Airtable if available
+                if (userName && userName !== 'Unknown User') {
+                    const userEmailElement = document.getElementById('user-email');
+                    userEmailElement.textContent = userName;
+                    console.log('Updated display name from Airtable:', userName);
+                }
+                
+                console.log('Found user:', userName);
+                console.log('Dashboard URL:', dashboardURL);
+                
+                if (dashboardURL) {
+                    console.log('Redirecting to dashboard:', dashboardURL);
+                    // Show welcome message then redirect
+                    setTimeout(() => {
+                        alert(`Welcome ${userName}!\\n\\nRedirecting to your personalized dashboard...`);
+                        window.open(dashboardURL, '_blank');
+                    }, 1500);
+                } else {
+                    console.log('Dashboard URL field is empty for user:', userName);
+                    alert(`Welcome ${userName}!\\n\\nYour dashboard URL is not configured yet. Please contact admin.`);
+                    // Fallback to general Airtable view
+                    window.open('https://airtable.com/appPjrGLph0617HyE/tblvNnGhCIC9EeXoL/viw9BlhMZD7AUKcE0?blocks=hide', '_blank');
+                }
+                
+            } catch (error) {
+                console.error('Error fetching dashboard URL:', error);
+                alert(`Error loading dashboard: ${error.message}\\n\\nPlease check your connection and try again.`);
+            }
+        }
+        
+        // Check authentication state
+        onAuthStateChanged(auth, (user) => {
+            console.log('Dashboard - Auth state changed:', user ? 'User authenticated' : 'User not authenticated');
+            if (!user) {
+                console.log('Dashboard - No user, redirecting to login');
+                // User is not signed in, redirect to login
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            console.log('Dashboard - User authenticated:', user.email);
+            
+            // Try to get user's name and display it instead of email
+            displayUserName(user.email);
+            currentUserEmail = user.email;
+            
+            // Start redirect process with user's email
+            startRedirectProcess(user.email);
+        });
+        
+        function displayUserName(email) {
+            const userEmailElement = document.getElementById('user-email');
+            
+            // First try to get name from localStorage (for recently registered users)
+            const firstName = localStorage.getItem('newUserFirstName');
+            const lastName = localStorage.getItem('newUserLastName');
+            
+            if (firstName || lastName) {
+                const displayName = `${firstName || ''} ${lastName || ''}`.trim();
+                if (displayName) {
+                    userEmailElement.textContent = displayName;
+                    console.log('Displaying name from localStorage:', displayName);
+                    return;
+                }
+            }
+            
+            // If no name in localStorage, try to extract from email
+            const emailPrefix = email.split('@')[0];
+            const nameParts = emailPrefix.split(/[._-]/);
+            
+            if (nameParts.length >= 2) {
+                // If email has multiple parts (like hanuman.rama@gmail.com), use them as first and last name
+                const displayName = nameParts.map(part => 
+                    part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
+                ).join(' ');
+                userEmailElement.textContent = displayName;
+                console.log('Displaying name from email parts:', displayName);
+            } else {
+                // If single part, capitalize it
+                const displayName = emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1).toLowerCase();
+                userEmailElement.textContent = displayName;
+                console.log('Displaying name from email prefix:', displayName);
+            }
+        }
+        
+        function startRedirectProcess(userEmail) {
+            // Simulate loading progress
+            const progressFill = document.querySelector('.progress-fill');
+            const manualRedirect = document.querySelector('.manual-redirect');
+            
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 2;
+                progressFill.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    
+                    // Show manual redirect option after 1 second
+                    setTimeout(() => {
+                        manualRedirect.style.display = 'block';
+                    }, 1000);
+                    
+                    // Auto redirect after 3 seconds
+                    setTimeout(() => {
+                        openDashboardByEmail(userEmail);
+                    }, 3000);
+                }
+            }, 50);
+        }
+        
+        let currentUserEmail = null;
+        
+        // Handle manual redirect link
+        document.getElementById('manual-redirect-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (currentUserEmail) {
+                openDashboardByEmail(currentUserEmail);
+            }
+        });
+        
+        // Handle logout - FIXED
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            try {
+                console.log('Logging out user...');
+                await signOut(auth);
+                console.log('Logout successful, redirecting to login.html');
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert('Error signing out. Please try again.');
+            }
+        });
+        
+        // Animate loading dots
+        const loadingDots = document.querySelector('.loading-dots');
+        let dotCount = 0;
+        setInterval(() => {
+            dotCount = (dotCount + 1) % 4;
+            loadingDots.textContent = '.'.repeat(dotCount);
+        }, 500);
+        
+        // Make auth available globally for debugging
+        window.firebaseAuth = auth;
+    </script>
+
+    <script src="js/translations.js?v=3.0&t=202601182200"></script>
+    <script src="js/language-switcher.js?v=3.0&t=202601182200"></script>
+    <script src="js/production-language-switcher.js?v=1.0"></script>
+    <script src="airtable-config.js"></script>
+    <script src="js/upay-detector.js"></script>
+    <script>
+        // Enhanced language switcher initialization for dashboard
+        function checkScriptLoad() {
+            return typeof window.translations !== 'undefined' && 
+                   (typeof LanguageSwitcher !== 'undefined' || typeof window.LanguageSwitcher !== 'undefined');
+        }
+
+        function initializeLanguageSwitcher() {
+            console.log('Initializing language switcher on dashboard...');
+            
+            if (!checkScriptLoad()) {
+                console.log('Scripts not ready, retrying...');
+                setTimeout(initializeLanguageSwitcher, 200);
+                return;
+            }
+            
+            const LanguageSwitcherClass = window.LanguageSwitcher || LanguageSwitcher;
+            
+            if (!window.languageSwitcher) {
+                try {
+                    window.languageSwitcher = new LanguageSwitcherClass();
+                    console.log('Language switcher created successfully on dashboard');
+                } catch (error) {
+                    console.error('Error creating language switcher:', error);
+                    return;
+                }
+            } else {
+                // Check if getCurrentLanguage method exists before calling it
+                if (typeof window.languageSwitcher.getCurrentLanguage === 'function' && 
+                    typeof window.languageSwitcher.setLanguage === 'function') {
+                    window.languageSwitcher.setupEventListeners();
+                    window.languageSwitcher.setLanguage(window.languageSwitcher.getCurrentLanguage(), false);
+                    console.log('Language switcher refreshed on dashboard');
+                } else {
+                    // Recreate if methods don't exist
+                    window.languageSwitcher = new LanguageSwitcherClass();
+                    console.log('Language switcher recreated due to missing methods');
+                }
+            }
+        }
+        
+        // Initialize language switcher
+        document.addEventListener('DOMContentLoaded', initializeLanguageSwitcher);
+        if (document.readyState !== 'loading') {
+            setTimeout(initializeLanguageSwitcher, 100);
+        }
+        setTimeout(initializeLanguageSwitcher, 300);
+        setTimeout(initializeLanguageSwitcher, 1000);
+        
+        // Emergency fallback for language switcher
+        setTimeout(() => {
+            if (!window.languageSwitcher && window.translations) {
+                console.log('Creating emergency fallback language switcher for dashboard');
+                
+                window.languageSwitcher = {
+                    currentLanguage: 'en',
+                    setLanguage: function(lang) {
+                        this.currentLanguage = lang;
+                        
+                        document.querySelectorAll('[data-key]').forEach(element => {
+                            const key = element.getAttribute('data-key');
+                            if (window.translations[lang] && window.translations[lang][key]) {
+                                element.textContent = window.translations[lang][key];
+                            }
+                        });
+                        
+                        document.querySelectorAll('.lang-btn').forEach(btn => {
+                            btn.classList.toggle('active', btn.id === 'lang-' + lang);
+                        });
+                        
+                        document.documentElement.lang = lang;
+                        document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+                    },
+                    getCurrentLanguage: function() {
+                        return this.currentLanguage;
+                    },
+                    setupEventListeners: function() {
+                        document.querySelectorAll('.lang-btn').forEach(button => {
+                            button.onclick = (e) => {
+                                const lang = e.target.id.replace('lang-', '');
+                                this.setLanguage(lang);
+                            };
+                        });
+                    }
+                };
+                
+                window.languageSwitcher.setupEventListeners();
+            }
+        }, 2000);
+    </script>
+</body>
+
+</html>

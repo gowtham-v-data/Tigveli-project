@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - Tigveli</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 100px auto;
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .success-icon {
+            font-size: 64px;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+        .success-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+        .success-message {
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .dashboard-btn {
+            background: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s ease;
+        }
+        .dashboard-btn:hover {
+            background: #2563eb;
+        }
+        .countdown {
+            color: #6b7280;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">✅</div>
+        <h1 class="success-title">Payment Successful!</h1>
+        <p class="success-message">
+            Thank you for subscribing to Tigveli! Your payment has been processed successfully.
+            <br><br>
+            You now have access to your personalized dashboard where you can start adding and tracking your accounts receivable.
+        </p>
+        <a href="secure-dashboard.html" class="dashboard-btn" id="dashboardBtn">
+            Go to Dashboard
+        </a>
+        <div class="countdown" id="countdown">
+            You will be automatically redirected to your dashboard in <span id="timer">5</span> seconds...
+        </div>
+    </div>
+
+    <script src="airtable-config.js"></script>
+    <script src="js/translations.js"></script>
+    <script>
+        async function processPaymentSuccess() {
+            const statusDiv = document.querySelector('.success-message');
+            const dashboardBtn = document.getElementById('dashboardBtn');
+            const countdownDiv = document.getElementById('countdown');
+            
+            try {
+                console.log('Payment success page loaded');
+                console.log('Current URL:', window.location.href);
+                
+                // Update status
+                statusDiv.innerHTML = 'Payment completed! Creating your account...<br><br><div style="display: inline-block; width: 20px; height: 20px; border: 2px solid #e5e7eb; border-top: 2px solid #10b981; border-radius: 50%; animation: spin 1s linear infinite;"></div>';
+                
+                // Hide initial countdown and button
+                dashboardBtn.style.display = 'none';
+                countdownDiv.style.display = 'none';
+                
+                // Get stored payment data
+                const paymentData = localStorage.getItem('paymentData');
+                console.log('Payment data found:', !!paymentData);
+                
+                if (!paymentData) {
+                    throw new Error('Payment data not found. Please contact support.');
+                }
+                
+                const data = JSON.parse(paymentData);
+                console.log('Processing account for:', data.email);
+                
+                // Create creditor record
+                const nameParts = data.name.split(' ');
+                const firstName = nameParts[0] || '';
+                const lastName = nameParts.slice(1).join(' ') || '';
+                
+                const creditorData = {
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: data.email
+                };
+                
+                console.log('Creating creditor record...');
+                
+                // Use global createCreditorRecord function
+                if (typeof window.createCreditorRecord !== 'function') {
+                    throw new Error('createCreditorRecord function not available');
+                }
+                await window.createCreditorRecord(creditorData);
+                
+                console.log('Account created successfully');
+                
+                // Update success message
+                statusDiv.innerHTML = `
+                    ✅ Account created successfully!<br><br>
+                    Welcome to Tigveli, ${firstName}!<br>
+                    You now have access to your personalized dashboard where you can start adding and tracking your accounts receivable.
+                `;
+                
+                // Clean up localStorage
+                localStorage.removeItem('paymentData');
+                localStorage.removeItem('newUserEmail');
+                localStorage.removeItem('newUserFirstName');
+                localStorage.removeItem('newUserLastName');
+                localStorage.setItem('paymentCompleted', 'true');
+                
+                // Show dashboard button and countdown
+                dashboardBtn.style.display = 'inline-block';
+                countdownDiv.style.display = 'block';
+                
+                // Auto-redirect countdown
+                let timeLeft = 5;
+                const timerElement = document.getElementById('timer');
+                
+                const countdown = setInterval(() => {
+                    timeLeft--;
+                    timerElement.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(countdown);
+                        window.location.href = 'secure-dashboard.html';
+                    }
+                }, 1000);
+                
+                // Manual redirect button
+                dashboardBtn.addEventListener('click', function() {
+                    clearInterval(countdown);
+                    window.location.href = 'secure-dashboard.html';
+                });
+                
+            } catch (error) {
+                console.error('Error processing payment success:', error);
+                
+                statusDiv.innerHTML = `
+                    ⚠️ Payment successful, but there was an issue creating your account.<br><br>
+                    <strong>Error:</strong> ${error.message}<br><br>
+                    Please contact our support team for assistance.
+                `;
+                
+                dashboardBtn.textContent = 'Contact Support';
+                dashboardBtn.href = 'mailto:support@tigveli.com';
+                dashboardBtn.style.display = 'inline-block';
+                countdownDiv.style.display = 'none';
+            }
+        }
+        
+        // Add CSS for spinner animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Start processing when page loads
+        document.addEventListener('DOMContentLoaded', processPaymentSuccess);
+        
+        // Add detection for direct UPay returns
+        if (document.referrer.includes('upay.co.il') || 
+            window.location.search.includes('upay') ||
+            localStorage.getItem('returnedFromUPay') === 'true') {
+            console.log('Detected direct return from UPay');
+            localStorage.setItem('returnedFromUPay', 'true');
+        }
+    </script>
+</body>
+</html>

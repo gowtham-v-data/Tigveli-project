@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tigveli</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+    <link rel="alternate icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==">
+    <link rel="stylesheet" href="styles.css?v=4.7&t=202512252200">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- CSS-only icons to avoid tracking prevention -->
+    <style>
+        /* Remove external Font Awesome dependencies */
+        
+        .fa-solid,
+        .fa-regular,
+        .fa-brands {
+            font-family: inherit;
+            font-style: normal;
+            font-weight: normal;
+            display: inline-block;
+        }
+        /* CSS-only icon replacements */
+        
+        .fa-solid.fa-check::before {
+            content: '✓';
+        }
+        
+        .fa-solid.fa-rocket::before {
+            content: '🚀';
+        }
+        
+        .fa-solid.fa-shield-alt::before {
+            content: '🛡️';
+        }
+        
+        .fa-solid.fa-chart-line::before {
+            content: '📈';
+        }
+        
+        .fa-solid.fa-users::before {
+            content: '👥';
+        }
+        
+        .fa-solid.fa-globe::before {
+            content: '🌍';
+        }
+        
+        .fa-solid.fa-phone::before {
+            content: '📞';
+        }
+        
+        .fa-solid.fa-envelope::before {
+            content: '✉️';
+        }
+        
+        .fa-solid.fa-star::before {
+            content: '⭐';
+        }
+        
+        .fa-solid.fa-cog::before {
+            content: '⚙️';
+        }
+        
+        .fa-solid.fa-heart::before {
+            content: '❤️';
+        }
+        
+        .fa-solid.fa-home::before {
+            content: '🏠';
+        }
+        
+        .fa-solid.fa-user::before {
+            content: '👤';
+        }
+        
+        .fa-solid.fa-lock::before {
+            content: '🔒';
+        }
+        
+        .fa-solid.fa-bars::before {
+            content: '☰';
+        }
+        
+        .fa-solid.fa-times::before {
+            content: '✕';
+        }
+        
+        .fa-solid.fa-arrow-right::before {
+            content: '→';
+        }
+        
+        .fa-solid.fa-arrow-left::before {
+            content: '←';
+        }
+        
+        .fa-solid.fa-plus::before {
+            content: '+';
+        }
+        
+        .fa-solid.fa-minus::before {
+            content: '−';
+        }
+        /* Ensure icons display properly */
+        
+        .fa-solid,
+        .fa-regular,
+        .fa-brands {
+            font-size: 1em;
+            line-height: 1;
+        }
+    </style>
+    <!-- Firebase SDK -->
+    <script type="module" defer>
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBqx3EtVU7Mb5rNnz8ZB8EquVAodayKQLE",
+            authDomain: "tigveli-4765a.firebaseapp.com",
+            projectId: "tigveli-4765a",
+            storageBucket: "tigveli-4765a.firebasestorage.app",
+            messagingSenderId: "819543094494",
+            appId: "1:819543094494:web:1cc9ab5467fca55feebe4f",
+            measurementId: "G-5K7ZR0T9PZ"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        
+        // Check authentication state and update UI
+        onAuthStateChanged(auth, (user) => {
+            const loginBtn = document.getElementById('login-btn');
+            const signupBtn = document.getElementById('signup-btn');
+            const dashboardBtn = document.getElementById('dashboard-btn');
+            const userSection = document.getElementById('user-section');
+            
+            // Mobile elements
+            const loginBtnMobile = document.getElementById('login-btn-mobile');
+            const signupBtnMobile = document.getElementById('signup-btn-mobile');
+            const dashboardBtnMobile = document.getElementById('dashboard-btn-mobile');
+            const userSectionMobile = document.getElementById('user-section-mobile');
+            
+            if (user) {
+                // User is signed in - Update desktop
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (signupBtn) signupBtn.style.display = 'none';
+                if (dashboardBtn) dashboardBtn.style.display = 'inline-block';
+                if (userSection) {
+                    userSection.style.display = 'flex';
+                    userSection.innerHTML = `
+                        <span style="color: white; margin-right: 15px; font-size: 14px;">Welcome, ${user.email}</span>
+                        <button id="logout-btn" class="btn btn-outline-white">Logout</button>
+                    `;
+                    
+                    // Add logout functionality
+                    document.getElementById('logout-btn').addEventListener('click', () => {
+                        signOut(auth).then(() => {
+                            window.location.reload();
+                        });
+                    });
+                }
+                
+                // User is signed in - Update mobile
+                if (loginBtnMobile) loginBtnMobile.style.display = 'none';
+                if (signupBtnMobile) signupBtnMobile.style.display = 'none';
+                if (dashboardBtnMobile) dashboardBtnMobile.style.display = 'block';
+                if (userSectionMobile) {
+                    userSectionMobile.style.display = 'block';
+                    userSectionMobile.innerHTML = `
+                        <p style="color: white; margin-bottom: 10px; font-size: 14px;">Welcome, ${user.email}</p>
+                        <button id="logout-btn-mobile" class="mobile-btn mobile-btn-ghost">Logout</button>
+                    `;
+                    
+                    // Add mobile logout functionality
+                    document.getElementById('logout-btn-mobile').addEventListener('click', () => {
+                        signOut(auth).then(() => {
+                            window.location.reload();
+                        });
+                    });
+                }
+            } else {
+                // User is signed out - Update desktop
+                if (loginBtn) loginBtn.style.display = 'inline-block';
+                if (signupBtn) signupBtn.style.display = 'inline-block';
+                if (dashboardBtn) dashboardBtn.style.display = 'none';
+                if (userSection) userSection.style.display = 'none';
+                
+                // User is signed out - Update mobile
+                if (loginBtnMobile) loginBtnMobile.style.display = 'block';
+                if (signupBtnMobile) signupBtnMobile.style.display = 'block';
+                if (dashboardBtnMobile) dashboardBtnMobile.style.display = 'none';
+                if (userSectionMobile) userSectionMobile.style.display = 'none';
+            }
+        });
+    </script>
+    
+    <!-- Terms & Conditions Modal JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const termsModal = document.getElementById('termsModal');
+            const termsAgreeCheckbox = document.getElementById('termsAgree');
+            const termsAcceptBtn = document.getElementById('termsAccept');
+            const termsDeclineBtn = document.getElementById('termsDecline');
+            
+            // Check if user has already accepted terms
+            const hasAcceptedTerms = localStorage.getItem('tigveli_terms_accepted');
+            
+            if (!hasAcceptedTerms) {
+                // Show the modal if terms haven't been accepted
+                termsModal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+            
+            // Enable/disable accept button based on checkbox
+            termsAgreeCheckbox.addEventListener('change', function() {
+                termsAcceptBtn.disabled = !this.checked;
+            });
+            
+            // Handle accept button click
+            termsAcceptBtn.addEventListener('click', function() {
+                if (termsAgreeCheckbox.checked) {
+                    localStorage.setItem('tigveli_terms_accepted', 'true');
+                    localStorage.setItem('tigveli_terms_accepted_date', new Date().toISOString());
+                    termsModal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // Handle decline button click
+            termsDeclineBtn.addEventListener('click', function() {
+                // Show warning and potentially redirect or close
+                if (confirm('על מנת להשתמש באתר עליך להסכים לתקנון. האם ברצונך לעזוב את האתר?')) {
+                    window.location.href = 'https://www.google.com';
+                }
+            });
+            
+            // Prevent closing modal by clicking outside
+            termsModal.addEventListener('click', function(e) {
+                if (e.target === termsModal) {
+                    // Do nothing - user must accept or decline
+                }
+            });
+        });
+    </script>
+    <style>
+        /* Language visibility controls */
+        
+        .lang-en-only {
+            display: block;
+        }
+        
+        .lang-he-only {
+            display: none;
+        }
+        /* Hero section improvements */
+        
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .hero-container {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Language visibility controls */
+        .lang-en-only {
+            display: block;
+        }
+        
+        .lang-he-only {
+            display: none;
+        }
+        
+        /* RTL mode - show Hebrew, hide English */
+        html[dir="rtl"] .lang-en-only {
+            display: none;
+        }
+        
+        html[dir="rtl"] .lang-he-only {
+            display: block;
+        }
+        
+        /* TigveLI brand title styling */
+        
+        .hero-content h1:not(.hero-title) {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4ecdc4, #45b7d1);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: left;
+            margin: 0 0 8px 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes gradientShift {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+        /* Hero title styling */
+        
+        .hero-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ffffff;
+            max-width: 800px;
+            margin: 0 0 50px 0;
+            line-height: 1.3;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.5px;
+            text-align: left;
+        }
+        /* Hero buttons styling */
+        
+        .hero-buttons {
+            margin: 50px 0 60px;
+            display: flex;
+            gap: 25px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary,
+        .btn-outline {
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4aa, #00a8e8);
+            color: white;
+            border: none;
+            box-shadow: 0 12px 30px rgba(0, 212, 170, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(0, 212, 170, 0.4);
+            background: linear-gradient(135deg, #00f0cc, #00c4f0);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            backdrop-filter: blur(20px);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Ensure plan buttons are visible */
+        .plan-btn.btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            display: inline-block;
+            text-decoration: none;
+        }
+        
+        .plan-btn.btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        /* Existing visual elements as fallback */
+        
+        .hero-visual {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+            display: none;
+            /* Hide by default when we have images */
+        }
+        /* Subscription Section Styles */
+        
+        .subscription {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 100px 0;
+            position: relative;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin: 60px 0;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .pricing-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+        }
+        
+        .pricing-card.featured {
+            border-color: #00d4aa;
+            transform: scale(1.05);
+        }
+        
+        .pricing-card.featured:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+        
+        .plan-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #00d4aa, #00a8e8);
+            color: #FFFFFF;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 10;
+        }
+
+        [dir="rtl"] .plan-badge {
+            right: auto;
+            left: 20px;
+        }
+        
+        .plan-header {
+            padding: 40px 30px 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #FFFFFF;
+        }
+
+        .plan-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #FFFFFF;
+        }
+
+        .plan-price {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+        }
+
+        .plan-price .currency {
+            font-size: 20px;
+            font-weight: 600;
+            margin-right: 5px;
+            color: #FFFFFF;
+        }
+
+        .plan-price .amount {
+            font-size: 48px;
+            font-weight: 900;
+            line-height: 1;
+            color: #FFFFFF;
+        }
+
+        .plan-price .period {
+            font-size: 16px;
+            font-weight: 500;
+            margin-left: 5px;
+            opacity: 1;
+            color: #FFFFFF;
+        }
+        
+        .plan-description {
+            font-size: 14px;
+            opacity: 1;
+            line-height: 1.5;
+            color: #FFFFFF;
+        }
+        
+        .plan-features {
+            padding: 40px 30px;
+        }
+        
+        .plan-features ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .plan-features li {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            font-size: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+        
+        .plan-features i {
+            color: #00d4aa;
+            font-size: 16px;
+            margin-right: 15px;
+            width: 20px;
+        }
+        
+        .plan-footer {
+            padding: 0 30px 40px;
+            text-align: center;
+        }
+        
+        .plan-btn {
+            width: 100%;
+            padding: 16px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            background: linear-gradient(135deg, #00d4aa 0%, #00a8e8 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 212, 170, 0.3);
+        }
+
+        .plan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 170, 0.4);
+        }
+        
+        .subscription-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 80px;
+        }
+        
+        .feature-highlight {
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        
+        .feature-highlight i {
+            font-size: 48px;
+            color: #00d4aa;
+            margin-bottom: 20px;
+        }
+        
+        .feature-highlight h4 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1e293b;
+        }
+        
+        .feature-highlight p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-content {
+                flex-direction: column;
+                padding: 60px 15px 40px;
+                gap: 40px;
+                text-align: center;
+            }
+            .hero-text {
+                text-align: center;
+            }
+            .hero-content h1:not(.hero-title) {
+                font-size: 36px;
+                margin-bottom: 25px;
+                letter-spacing: 1.5px;
+                text-align: center;
+            }
+            .hero-title {
+                font-size: 24px;
+                margin-bottom: 35px;
+                line-height: 1.4;
+                text-align: center;
+            }
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+                margin: 40px 0;
+                justify-content: center;
+            }
+            .btn-primary,
+            .btn-outline {
+                width: 300px;
+                justify-content: center;
+                padding: 16px 35px;
+            }
+            .hero-image {
+                order: -1;
+            }
+            .hero-image img {
+                max-width: 90%;
+                border-radius: 15px;
+            }
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .subscription {
+                padding: 80px 0;
+            }
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                margin: 40px 0;
+            }
+            .pricing-card.featured {
+                transform: scale(1);
+            }
+            .pricing-card.featured:hover {
+                transform: translateY(-10px);
+            }
+            .subscription-features {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                margin-top: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body class="landing-page">
+    <!-- Terms & Conditions Modal -->
+    <div id="termsModal" class="terms-modal">
+        <div class="terms-modal-content">
+            <div class="terms-modal-header">
+                <h2>תקנון ותנאי שימוש – אתר "תגבה לי"</h2>
+            </div>
+            <div class="terms-modal-body">
+                <div class="terms-content">
+                    <h3>1. מבוא והגדרות</h3>
+                    <p><strong>1.1</strong> השימוש באתר ובשירותיו מותנה בהסכמה מלאה ובלתי מסויגת לתנאים המפורטים להלן.
+אתר "תגבה לי" (להלן: "האתר" או "החברה") מופעל כפלטפורמת פינטק המספקת כלי אוטומציה לניהול גבייה.</p>
+                    <p>"השירות": מערכת לניהול נתונים, אוטומציה של תהליכי עבודה ומשלוח הודעות.</p>
+                    <p>"המשתמש": כל ישות משפטית העושה שימוש בשירות לצורך גביית חובות מלקוחותיה (להלן: "החייבים")</p>
+                    <p><strong>1.2</strong> הנהלת האתר רשאית לעדכן את תנאי התקנון מעת לעת.</p>
+                    <p><strong>1.3</strong> עצם רכישת המוצר באתר תהווה הצהרה מצד הלקוח כי קרא את הוראות תקנון זה, הבין אותן והסכים להן. התקנון מהווה חוזה מחייב בינך לבין האתר. כלומר, השימוש באתר על תכניו והשירותים הניתנים בו, מוצעים למשתמש בכפוף לקבלת והסכמת המשתמש לכל התנאים הכלולים בתקנון זה.</p>
+                    <p><strong>1.4</strong> השימוש באתר הוא לשימוש האישי והבלעדי של המשתמש אשר אינו רשאי להעביר את הרשאת השימוש לאדם אחר כלשהו.</p>
+                    
+                    <h3>2. מהות השירות והגבלת תפקיד החברה</h3>
+                    <p><strong>2.1</strong> החברה מספקת תשתית טכנולוגית בלבד. האתר אינו מבצע שיקול דעת משפטי או עסקי בנוגע לחובות ו/או לחייבים המוזנים למערכת; האוטומציה מופעלת על בסיס הגדרות ונתונים המוזנים על ידי המשתמש בלבד.</p>
+                    
+                    <h3>3. הצהרות והתחייבויות המשתמש (חבות חוקית)</h3>
+                    <p><strong>3.1</strong> חוקיות החוב: המשתמש מצהיר כי כל המידע המוזן למערכת הנו מידע אמיתי, מדויק וכי החובות הנם חובות בני-קיימא מבחינה משפטית.</p>
+                    <p><strong>3.2</strong> חוק התקשורת (בזק ושידורים), תשמ"ב-1982 ("חוק הספאם"): המשתמש נושא באחריות הבלעדית לקבלת הסכמת החייבים (Opt-in) למשלוח הודעות. המשתמש מצהיר כי משלוח הודעות הוואטסאפ או ה-SMS דרך המערכת אינו מהווה הפרה של חוק הספאם או חוק הגנת הצרכן</p>
+                    <p><strong>3.3</strong> גביית חובות הוגנת: המשתמש מתחייב לפעול בהתאם לחוק הגנת הצרכן (תיקון מס' 58 - גבייה הוגנת), ולא לעשות שימוש במערכת לצורך הטרדה, איומים או פגיעה בפרטיות החייב מעבר לנדרש בחוק.</p>
+                    
+                    <h3>4. פרטיות, אבטחת מידע ויחסי "מעבד-בעל מאגר"</h3>
+                    <p><strong>4.1</strong> הגדרת תפקידים: המשתמש הנו "בעל המאגר" (Controller) והחברה הנה "מחזיקת מאגר" (Processor) כהגדרתם בחוק הגנת הפרטיות, תשמ"א-1981.</p>
+                    <p><strong>4.2</strong> עיבוד נתונים: המשתמש מאשר לחברה לעבד את המידע ולהעבירו לצדדים שלישיים (כגון שירותי ענן ואוטומציה חיצוניים) לצורך מתן השירות בלבד.</p>
+                    <p><strong>4.3</strong> אבטחה: החברה מיישמת אמצעי אבטחה בהתאם לתקנות הגנת הפרטיות (אבטחת מידע), תשע"ז-2017, אך אינה אחראית לנזק שייגרם עקב פריצה בלתי צפויה שאינה בשליטתה ("כוח עליון טכנולוגי").</p>
+                    <p><strong>4.4</strong> החברה נוקטת באמצעי זהירות מקובלים על מנת לשמור, ככל האפשר, על סודיות המידע. במקרים שאינם בשליטת החברה ו/או הנובעים מכוח עליון, לא תהא החברה אחראית לכל נזק מכל סוג שהוא, ישר או עקיף, שייגרם ללקוח, אם מידע זה יאבד ו/או יעשה בו שימוש לא מורשה.</p>
+                    <p><strong>4.5</strong> כל המידע או תוצאות המידע כתוצאה משימוש באתר, והמופיע באתר מוצע למשתמש כמות שהוא (As Is)/ לא תהיה ללקוח כל טענה או דרישה כלפי האתר בגין תכונות השירות, מאפייניו, מגבלותיו או התאמתו לצרכיו ולדרישותיו.</p>
+                    
+                    <h3>5. שירותי צד ג' וקישוריות (API)</h3>
+                    <p><strong>5.1</strong> המערכת מבוססת על אינטגרציה עם ספקים חיצוניים וכיו"ב.</p>
+                    <p><strong>5.2</strong> החברה אינה אחראית לכל תקלה, השבתה (Downtime) או שינוי בתנאי השירות של ספקים אלו אשר עלולים להשפיע על תהליך הגבייה.</p>
+                    <p><strong>5.3</strong> המשתמש פוטר את החברה מכל אחריות לנזק ישיר או עקיף הנובע מעיכובים במשלוח הודעות או בסנכרון נתונים שמקורם בתקלות צד ג'.</p>
+                    
+                    <h3>6. תשלומים, סליקה וביטולים</h3>
+                    <p><strong>6.1</strong> המערכת מאפשרת יצירת דפי סליקה. הסליקה מבוצעת באמצעות ספקים חיצוניים העומדים בתקנים בינלאומיים.</p>
+                    <p><strong>6.2</strong> דמי המנוי ישולמו מראש. אי-תשלום יגרור השעיה מיידית של האוטומציות, והחברה לא תהיה אחראית לנזק שינבע מהפסקת תהליך הגבייה עקב כך.</p>
+                    
+                    <h3>7. הגבלת אחריות ושיפוי</h3>
+                    <p><strong>7.1</strong> חבות מקסימלית: בכל מקרה, אחריות החברה כלפי המשתמש תוגבל לסכום ששולם על ידי המשתמש בפועל עבור השירות ב-2 החודשים שקדמו לעילת התביעה.</p>
+                    <p><strong>7.2</strong> שיפוי: המשתמש מתחייב לשפות ולפצות את החברה, עובדיה או מי מטעמה, בגין כל תביעה של צד שלישי (לרבות חייבים) הנובעת משימוש בלתי חוקי במערכת, הפרת חוק הספאם, או הזנת נתונים שגויים.</p>
+                    
+                    <h3>8. סמכות שיפוט וברירת דין</h3>
+                    <p><strong>8.1</strong> על תקנון זה יחולו דיני מדינת ישראל בלבד.</p>
+                    <p><strong>8.2</strong> סמכות השיפוט הבלעדית בכל מחלוקת הנובעת מתקנון זה תהא לבתי המשפט המוסמכים בעיר תל אביב-יפו.</p>
+                </div>
+            </div>
+            <div class="terms-modal-footer">
+                <div class="terms-agreement">
+                    <label class="terms-checkbox-label">
+                        <input type="checkbox" id="termsAgree" class="terms-checkbox">
+                        <span class="checkmark"></span>
+                        <span class="checkbox-text">קראתי והבנתי את התקנון ואני מסכים/ה לתנאים</span>
+                    </label>
+                </div>
+                <div class="terms-buttons">
+                    <button id="termsDecline" class="btn-decline">דחה</button>
+                    <button id="termsAccept" class="btn-accept" disabled>אשר והמשך</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Language Switcher - Top Right (Outside Header) -->
+    <div class="language-switcher-fixed">
+        <div class="lang-selector">
+            <button id="lang-en" class="lang-btn active">
+                <span>EN</span>
+            </button>
+            <button id="lang-he" class="lang-btn">
+                <span>עב</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Header -->
+    <header class="floating-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-rocket"></i>
+                <span data-key="brandName">Tigveli</span>
+            </div>
+
+            <!-- Desktop Actions -->
+            <div class="header-actions desktop-only">
+                <a href="login.html" id="login-btn" class="btn-ghost" data-key="loginBtn">Sign In</a>
+                <a href="register.html" id="signup-btn" class="btn-primary-small" data-key="registerBtn">Get Started</a>
+                <a href="dashboard.html" id="dashboard-btn" class="btn-primary-small" style="display: none;" data-key="dashboardBtn">Dashboard</a>
+                <div id="user-section" style="display: none; align-items: center;"></div>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn mobile-only" id="mobileMenuBtn">
+                <span class="menu-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+
+            <!-- Mobile Menu -->
+            <div class="mobile-menu" id="mobileMenu">
+                <div class="mobile-menu-content">
+                    <!-- Mobile Close Button -->
+                    <button class="mobile-close-btn" id="mobileCloseBtn">
+                        <span>×</span>
+                    </button>
+                    
+                    <!-- Mobile Language Switcher -->
+                    <div class="mobile-lang-section">
+                        <h4 data-key="selectLanguage">Select Language</h4>
+                        <div class="mobile-lang-options">
+                            <button id="lang-en-mobile" class="mobile-lang-btn active">
+                                <i class="fas fa-globe"></i>
+                                <span>English (EN)</span>
+                            </button>
+                            <button id="lang-he-mobile" class="mobile-lang-btn">
+                                <i class="fas fa-globe"></i>
+                                <span>עברית (עב)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Actions -->
+                    <div class="mobile-actions">
+                        <a href="login.html" id="login-btn-mobile" class="mobile-btn mobile-btn-ghost" data-key="loginBtn">Sign In</a>
+                        <a href="register.html" id="signup-btn-mobile" class="mobile-btn mobile-btn-primary" data-key="registerBtn">Get Started</a>
+                        <a href="dashboard.html" id="dashboard-btn-mobile" class="mobile-btn mobile-btn-primary" style="display: none;" data-key="dashboardBtn">Dashboard</a>
+                        <div id="user-section-mobile" style="display: none; padding: 10px 0;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <!-- Main Hero Heading -->
+                    <h1 class="hero-brand-title" data-key="heroTitle">Tigveli</h1>
+                    <h2 class="hero-subtitle" data-key="heroMotto">
+                        Automated collection using AI, reminders and tracking for successful collection from debtors
+                    </h2>
+                </div>
+                
+                <!-- Hero Image Section -->
+                <div class="hero-image">
+                    <img src="hero-he.png" alt="תגבהלי - שירות גבייה חכם בבינה מלאכותית" class="lang-he-only" loading="lazy" />
+                    <img src="hero-en.png" alt="Tigveli - Smart AI-Powered Debt Collection Service" class="lang-en-only" loading="lazy" />
+                </div>
+            </div>
+        </div>
+        <div class="hero-wave">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" class="shape-fill"></path>
+                <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" class="shape-fill"></path>
+                <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Subscription Section -->
+    <section id="subscription" class="subscription">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle" data-key="ourPlans">Our Plans</span>
+                <h2 class="section-title" data-key="chooseYourPlan">Choose Your Plan</h2>
+                <p class="section-description" data-key="subscriptionDescription">
+                    Select the perfect plan for your business needs. All plans include AI-powered debt collection and WhatsApp automation.
+                </p>
+            </div>
+            <div class="pricing-grid">
+                <!-- Starter Plan -->
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name" data-key="starterPlan">Starter</h3>
+                        <div class="plan-price">
+                            <span class="currency">₪</span>
+                            <span class="amount">1</span>
+                            <span class="period" data-key="perMonth">/month</span>
+                        </div>
+                        <p class="plan-description" data-key="starterDesc">Perfect for small businesses getting started with automated debt collection</p>
+                    </div>
+                    <div class="plan-features">
+                        <ul>
+                            <li><i class="fas fa-check"></i> <span data-key="feature1">Up to 50 debts per month</span></li>
+                            <li><i class="fas fa-check"></i> <span data-key="feature3">Basic analytics</span></li>
+                            <li><i class="fas fa-check"></i> <span data-key="feature5">Payment reminders</span></li>
+                        </ul>
+                    </div>
+                    <div class="plan-footer">
+                        <a href="register.html?ref=starter" class="plan-btn">
+                            <span data-key="letsGetStarted">Let's get started</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Professional Plan -->
+                <div class="pricing-card featured">
+                    <div class="plan-badge" data-key="mostPopular">Most Popular</div>
+                    <div class="plan-header">
+                        <h3 class="plan-name" data-key="professionalPlan">Professional</h3>
+                        <div class="plan-price">
+                            <span class="currency">₪</span>
+                            <span class="amount">200</span>
+                            <span class="period" data-key="perMonth">/month</span>
+                        </div>
+                        <p class="plan-description" data-key="professionalDesc">Advanced features for growing businesses with unlimited debt collection</p>
+                    </div>
+                    <div class="plan-features">
+                        <ul>
+                            <li><i class="fas fa-check"></i> <span data-key="proFeature1">Up to 1000 debtors per month</span></li>
+                            <li><i class="fas fa-check"></i> <span data-key="proFeature2">Advanced AI messaging</span></li>
+                            <li><i class="fas fa-check"></i> <span data-key="proFeature3">Detailed analytics & reports</span></li>
+                        </ul>
+                    </div>
+                    <div class="plan-footer">
+                        <a href="register.html?ref=professional" class="plan-btn">
+                            <span data-key="letsGetStarted">Let's get started</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Features -->
+            <div class="subscription-features">
+                <div class="feature-highlight">
+                    <i class="fas fa-shield-check"></i>
+                    <h4 data-key="secureCompliant">Secure & Compliant</h4>
+                    <p data-key="secureDesc">All plans include legal compliance monitoring</p>
+                </div>
+                <div class="feature-highlight">
+                    <i class="fas fa-chart-growth"></i>
+                    <h4 data-key="improveRecovery">Improve Recovery Rates</h4>
+                    <p data-key="recoveryDesc">Our AI typically increases collection rates by 35-50% within the first month</p>
+                </div>
+                <div class="feature-highlight">
+                    <i class="fas fa-clock"></i>
+                    <h4 data-key="quickSetup">Quick Setup</h4>
+                    <p data-key="setupDesc">Get started in minutes with our guided onboarding process</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Load translation scripts with fresh cache busting -->
+    <script src="js/translations.js?v=4.1&t=202601182400"></script>
+    <script src="js/language-switcher.js?v=3.0&t=202601182400"></script>
+    <script src="js/production-language-switcher.js?v=1.0"></script>
+    <script src="js/upay-detector.js"></script>
+
+    <!-- Initialize Language Switcher -->
+    <script>
+        // Add debugging
+        console.log('🔥 SITE LOADING - Time:', new Date().toISOString());
+
+        // Enhanced language switcher initialization with debugging
+        function initLanguageSwitcher() {
+            try {
+                console.log('🔧 Checking for translations and LanguageSwitcher...');
+                console.log('Translations available:', typeof window.translations);
+                console.log('LanguageSwitcher available:', typeof window.LanguageSwitcher);
+
+                // Check if translations exist and have content
+                if (window.translations) {
+                    console.log('📚 Translation keys available:', Object.keys(window.translations));
+                    console.log('📚 English keys count:', Object.keys(window.translations.en || {}).length);
+                    console.log('📚 Hebrew keys count:', Object.keys(window.translations.he || {}).length);
+                }
+
+                // Check DOM elements with better error handling
+                const langEnBtn = document.getElementById('lang-en');
+                const langHeBtn = document.getElementById('lang-he');
+                const langEnBtnMobile = document.getElementById('lang-en-mobile');
+                const langHeBtnMobile = document.getElementById('lang-he-mobile');
+                const langSwitcherFixed = document.querySelector('.language-switcher-fixed');
+                
+                console.log('🎯 DOM Elements Found:', {
+                    'Desktop EN': !!langEnBtn,
+                    'Desktop HE': !!langHeBtn,
+                    'Mobile EN': !!langEnBtnMobile,
+                    'Mobile HE': !!langHeBtnMobile,
+                    'Fixed Container': !!langSwitcherFixed
+                });
+
+                // Ensure the fixed language switcher is visible and positioned correctly
+                if (langSwitcherFixed) {
+                    langSwitcherFixed.style.display = 'flex';
+                    langSwitcherFixed.style.position = 'fixed';
+                    langSwitcherFixed.style.zIndex = '10000';
+                    langSwitcherFixed.style.opacity = '1';
+                    langSwitcherFixed.style.visibility = 'visible';
+                    console.log('✅ Language switcher container visibility and positioning ensured');
+                }
+
+                if (window.translations && window.LanguageSwitcher) {
+                    // Initialize language switcher
+                    window.languageSwitcher = new LanguageSwitcher();
+                    
+                    // Force English as default if no language is saved
+                    const savedLang = localStorage.getItem('selectedLanguage');
+                    console.log('💾 Saved language:', savedLang);
+                    
+                    if (!savedLang || savedLang === null) {
+                        localStorage.setItem('selectedLanguage', 'en');
+                        window.languageSwitcher.switchLanguage('en');
+                        console.log('🔄 Set default language to English');
+                    } else {
+                        console.log('🔄 Loading saved language:', savedLang);
+                        window.languageSwitcher.switchLanguage(savedLang);
+                    }
+
+                    // Add manual event listeners as backup
+                    if (langEnBtn) {
+                        langEnBtn.addEventListener('click', function() {
+                            console.log('🖱️ English button clicked (desktop)');
+                            window.languageSwitcher.switchLanguage('en');
+                        });
+                    }
+                    
+                    if (langHeBtn) {
+                        langHeBtn.addEventListener('click', function() {
+                            console.log('🖱️ Hebrew button clicked (desktop)');
+                            window.languageSwitcher.switchLanguage('he');
+                        });
+                    }
+
+                    if (langEnBtnMobile) {
+                        langEnBtnMobile.addEventListener('click', function() {
+                            console.log('🖱️ English button clicked (mobile)');
+                            window.languageSwitcher.switchLanguage('en');
+                        });
+                    }
+                    
+                    if (langHeBtnMobile) {
+                        langHeBtnMobile.addEventListener('click', function() {
+                            console.log('🖱️ Hebrew button clicked (mobile)');
+                            window.languageSwitcher.switchLanguage('he');
+                        });
+                    }
+
+                    console.log('✅ Language switcher initialized successfully');
+                    
+                    // Diagnostic: Check Additional Features translations specifically
+                    setTimeout(() => {
+                        console.log('🔍 Diagnosing Additional Features translations...');
+                        const additionalKeys = ['secureCompliant', 'secureDesc', 'improveRecovery', 'recoveryDesc', 'quickSetup', 'setupDesc'];
+                        
+                        additionalKeys.forEach(key => {
+                            const element = document.querySelector(`[data-key="${key}"]`);
+                            if (element) {
+                                console.log(`🎯 Element found for ${key}:`, element.textContent);
+                                
+                                // Force update if translation exists but element wasn't updated
+                                if (window.translations && window.translations[window.languageSwitcher.currentLanguage] && 
+                                    window.translations[window.languageSwitcher.currentLanguage][key]) {
+                                    const translation = window.translations[window.languageSwitcher.currentLanguage][key];
+                                    if (element.textContent !== translation) {
+                                        console.log(`🔧 Force updating ${key} from "${element.textContent}" to "${translation}"`);
+                                        element.textContent = translation;
+                                    }
+                                }
+                            } else {
+                                console.warn(`❌ No element found for data-key="${key}"`);
+                            }
+                        });
+                    }, 1000);
+                    
+                    return true;
+                } else {
+                    console.log('⏳ Scripts still loading...');
+                    return false;
+                }
+            } catch (error) {
+                console.error('❌ Error initializing language switcher:', error);
+                return false;
+            }
+        }
+
+        // Try initialization with a maximum retry limit
+        let retryCount = 0;
+        const maxRetries = 10;
+
+        function tryInit() {
+            if (initLanguageSwitcher() || retryCount >= maxRetries) {
+                if (retryCount >= maxRetries) {
+                    console.error('❌ Failed to initialize language switcher after', maxRetries, 'attempts');
+                    
+                    // Fallback: Try basic language switching without the class
+                    console.log('🆘 Attempting fallback language switching...');
+                    addFallbackLanguageSwitching();
+                }
+                return;
+            }
+            retryCount++;
+            setTimeout(tryInit, 200);
+        }
+
+        // Fallback language switching function
+        function addFallbackLanguageSwitching() {
+            const langEnBtn = document.getElementById('lang-en');
+            const langHeBtn = document.getElementById('lang-he');
+            const langEnBtnMobile = document.getElementById('lang-en-mobile');
+            const langHeBtnMobile = document.getElementById('lang-he-mobile');
+
+            function switchToEnglish() {
+                console.log('🔄 Fallback: Switching to English');
+                document.documentElement.lang = 'en';
+                document.documentElement.dir = 'ltr';
+                document.body.classList.remove('rtl');
+                
+                // Update button states
+                if (langEnBtn) langEnBtn.classList.add('active');
+                if (langHeBtn) langHeBtn.classList.remove('active');
+                if (langEnBtnMobile) langEnBtnMobile.classList.add('active');
+                if (langHeBtnMobile) langHeBtnMobile.classList.remove('active');
+                
+                localStorage.setItem('selectedLanguage', 'en');
+                
+                // Basic text updates
+                updateBasicTranslations('en');
+            }
+
+            function switchToHebrew() {
+                console.log('🔄 Fallback: Switching to Hebrew');
+                document.documentElement.lang = 'he';
+                document.documentElement.dir = 'rtl';
+                document.body.classList.add('rtl');
+                
+                // Update button states
+                if (langEnBtn) langEnBtn.classList.remove('active');
+                if (langHeBtn) langHeBtn.classList.add('active');
+                if (langEnBtnMobile) langEnBtnMobile.classList.remove('active');
+                if (langHeBtnMobile) langHeBtnMobile.classList.add('active');
+                
+                localStorage.setItem('selectedLanguage', 'he');
+                
+                // Basic text updates
+                updateBasicTranslations('he');
+            }
+
+            function updateBasicTranslations(lang) {
+                if (!window.translations || !window.translations[lang]) {
+                    console.log('❌ No translations available for', lang);
+                    return;
+                }
+
+                const translations = window.translations[lang];
+                let updateCount = 0;
+                document.querySelectorAll('[data-key]').forEach(element => {
+                    const key = element.getAttribute('data-key');
+                    if (translations[key]) {
+                        element.textContent = translations[key];
+                        updateCount++;
+                        console.log('🔄 Updated', key, ':', translations[key]);
+                    } else {
+                        console.warn('⚠️ Missing translation for', key, 'in', lang);
+                    }
+                });
+                
+                console.log(`✅ Fallback updated ${updateCount} elements for ${lang}`);
+                
+                // Force update Additional Features specifically
+                const additionalKeys = ['secureCompliant', 'secureDesc', 'improveRecovery', 'recoveryDesc', 'quickSetup', 'setupDesc'];
+                additionalKeys.forEach(key => {
+                    const element = document.querySelector(`[data-key="${key}"]`);
+                    if (element && translations[key]) {
+                        element.textContent = translations[key];
+                        console.log('🎯 Force updated Additional Feature:', key);
+                    }
+                });
+            }
+
+            // Add fallback event listeners
+            if (langEnBtn) langEnBtn.addEventListener('click', switchToEnglish);
+            if (langHeBtn) langHeBtn.addEventListener('click', switchToHebrew);
+            if (langEnBtnMobile) langEnBtnMobile.addEventListener('click', switchToEnglish);
+            if (langHeBtnMobile) langHeBtnMobile.addEventListener('click', switchToHebrew);
+
+            console.log('🆘 Fallback language switching activated');
+        }
+
+        // Start initialization
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', tryInit);
+        } else {
+            tryInit();
+        }
+        
+        // Also ensure the language switcher is visible immediately and PERMANENTLY ON RIGHT
+        function enforceLanguageSwitcherVisibility() {
+            const langSwitcher = document.querySelector('.language-switcher-fixed');
+            if (langSwitcher) {
+                // Force permanent positioning and visibility - ALWAYS RIGHT SIDE
+                langSwitcher.style.setProperty('position', 'fixed', 'important');
+                langSwitcher.style.setProperty('top', '20px', 'important');
+                langSwitcher.style.setProperty('right', '20px', 'important');
+                langSwitcher.style.setProperty('left', 'auto', 'important');
+                langSwitcher.style.setProperty('z-index', '99999', 'important');
+                langSwitcher.style.setProperty('display', 'flex', 'important');
+                langSwitcher.style.setProperty('opacity', '1', 'important');
+                langSwitcher.style.setProperty('visibility', 'visible', 'important');
+                langSwitcher.style.setProperty('pointer-events', 'auto', 'important');
+                
+                // Mobile positioning - ALWAYS RIGHT
+                if (window.innerWidth <= 768) {
+                    langSwitcher.style.setProperty('top', '15px', 'important');
+                    langSwitcher.style.setProperty('right', '70px', 'important');
+                    langSwitcher.style.setProperty('left', 'auto', 'important');
+                }
+                
+                console.log('🎯 Language switcher PERMANENTLY FIXED in RIGHT-TOP position');
+            }
+        }
+        
+        // Run enforcement immediately
+        setTimeout(enforceLanguageSwitcherVisibility, 100);
+        
+        // Set up permanent monitoring to prevent hiding
+        setInterval(enforceLanguageSwitcherVisibility, 2000);
+        
+        // Monitor for RTL changes
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'attributes' && 
+                    (mutation.attributeName === 'dir' || mutation.attributeName === 'lang')) {
+                    setTimeout(enforceLanguageSwitcherVisibility, 100);
+                }
+            });
+        });
+        
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['dir', 'lang']
+        });
+        
+        observer.observe(document.body, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+
+        // Additional mobile menu initialization with debugging
+        function initMobileMenu() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            console.log('🔧 Mobile Menu Debug:', {
+                button: mobileMenuBtn ? 'Found' : 'Not Found',
+                menu: mobileMenu ? 'Found' : 'Not Found'
+            });
+            
+            if (mobileMenuBtn && mobileMenu) {
+                // Remove any existing listeners
+                mobileMenuBtn.replaceWith(mobileMenuBtn.cloneNode(true));
+                const newMobileMenuBtn = document.getElementById('mobileMenuBtn');
+                const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+                
+                function openMobileMenu() {
+                    mobileMenu.classList.add('active');
+                    newMobileMenuBtn.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    console.log('✅ Menu opened');
+                }
+                
+                function closeMobileMenu() {
+                    mobileMenu.classList.remove('active');
+                    newMobileMenuBtn.classList.remove('active');
+                    document.body.style.overflow = '';
+                    console.log('✅ Menu closed');
+                }
+                
+                newMobileMenuBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('🔘 Mobile menu button clicked');
+                    
+                    const isActive = mobileMenu.classList.contains('active');
+                    console.log('📱 Menu state before toggle:', isActive ? 'Open' : 'Closed');
+                    
+                    if (isActive) {
+                        closeMobileMenu();
+                    } else {
+                        openMobileMenu();
+                    }
+                });
+                
+                // Close button functionality
+                if (mobileCloseBtn) {
+                    mobileCloseBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        console.log('❌ Close button clicked');
+                        closeMobileMenu();
+                    });
+                }
+                
+                // Close menu when clicking outside
+                mobileMenu.addEventListener('click', function(e) {
+                    if (e.target === mobileMenu) {
+                        closeMobileMenu();
+                    }
+                });
+                
+                // Handle escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && mobileMenu.classList.contains('active')) {
+                        closeMobileMenu();
+                    }
+                });
+
+                // Close menu when clicking on mobile menu links
+                const mobileMenuLinks = mobileMenu.querySelectorAll('.mobile-btn');
+                mobileMenuLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        closeMobileMenu();
+                    });
+                });
+
+                // Handle mobile language switching with close functionality
+                const mobileEnBtn = document.getElementById('lang-en-mobile');
+                const mobileHeBtn = document.getElementById('lang-he-mobile');
+
+                if (mobileEnBtn) {
+                    mobileEnBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        console.log('🌐 Mobile English selected');
+                        
+                        // Update button states immediately
+                        mobileEnBtn.classList.add('active');
+                        if (mobileHeBtn) mobileHeBtn.classList.remove('active');
+                        
+                        // Switch language
+                        if (typeof switchToLanguage === 'function') {
+                            switchToLanguage('en');
+                        } else {
+                            // Fallback
+                            localStorage.setItem('selectedLanguage', 'en');
+                            document.documentElement.lang = 'en';
+                            document.documentElement.dir = 'ltr';
+                        }
+                        
+                        // Close mobile menu after language selection
+                        setTimeout(closeMobileMenu, 300);
+                    });
+                }
+
+                if (mobileHeBtn) {
+                    mobileHeBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        console.log('🌐 Mobile Hebrew selected');
+                        
+                        // Update button states immediately
+                        mobileHeBtn.classList.add('active');
+                        if (mobileEnBtn) mobileEnBtn.classList.remove('active');
+                        
+                        // Switch language
+                        if (typeof switchToLanguage === 'function') {
+                            switchToLanguage('he');
+                        } else {
+                            // Fallback
+                            localStorage.setItem('selectedLanguage', 'he');
+                            document.documentElement.lang = 'he';
+                            document.documentElement.dir = 'rtl';
+                        }
+                        
+                        // Close mobile menu after language selection
+                        setTimeout(closeMobileMenu, 300);
+                    });
+                }
+                
+                console.log('✅ Mobile menu initialized successfully');
+            } else {
+                console.error('❌ Mobile menu elements not found');
+            }
+        }
+        
+        // Initialize mobile menu after a short delay
+        setTimeout(initMobileMenu, 500);
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-key="paymentTitle">Tigveli | Subscription Payment</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="../favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="payment.css">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <!-- CSS-only icons to avoid tracking prevention -->
+    <style>
+        /* Remove external Font Awesome dependencies */
+        
+        .fa-solid,
+        .fa-regular,
+        .fa-brands,
+        .fas {
+            font-family: inherit;
+            font-style: normal;
+            font-weight: normal;
+            display: inline-block;
+        }
+        /* CSS-only icon replacements */
+        
+        .fa-solid.fa-check::before,
+        .fas.fa-check::before {
+            content: '✓';
+        }
+        
+        .fa-solid.fa-rocket::before,
+        .fas.fa-rocket::before {
+            content: '🚀';
+        }
+        
+        .fa-solid.fa-arrow-left::before,
+        .fas.fa-arrow-left::before {
+            content: '←';
+        }
+        
+        .fa-solid.fa-globe::before,
+        .fas.fa-globe::before {
+            content: '🌍';
+        }
+        
+        .fa-solid.fa-credit-card::before,
+        .fas.fa-credit-card::before {
+            content: '💳';
+        }
+        
+        .fa-solid.fa-lock::before,
+        .fas.fa-lock::before {
+            content: '🔒';
+        }
+        /* Ensure icons display properly */
+        
+        .fa-solid,
+        .fa-regular,
+        .fa-brands,
+        .fas {
+            font-size: 1em;
+            line-height: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    or
+    <!-- Floating Header -->
+    <header class="floating-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-rocket"></i>
+                <span data-key="brandName">Tigveli</span>
+            </div>
+
+            <!-- Desktop Language Switcher -->
+            <div class="language-switcher desktop-only">
+                <div class="lang-selector">
+                    <button id="lang-en" class="lang-btn active">
+                        <i class="fas fa-globe"></i>
+                        <span>EN</span>
+                    </button>
+                    <button id="lang-he" class="lang-btn">
+                        <i class="fas fa-globe"></i>
+                        <span>עב</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Actions -->
+            <div class="header-actions desktop-only">
+                <a href="../index.html#subscription" class="btn-ghost" data-key="backToPlans">Back to Plans</a>
+                <a href="../login.html" id="login-btn" class="btn-ghost" data-key="loginBtn">Sign In</a>
+                <a href="../register.html" id="signup-btn" class="btn-primary-small" data-key="registerBtn">Get Started</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn mobile-only" id="mobileMenuBtn">
+                <span class="menu-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+
+            <!-- Mobile Menu -->
+            <div class="mobile-menu" id="mobileMenu">
+                <div class="mobile-menu-content">
+                    <!-- Mobile Language Switcher -->
+                    <div class="mobile-lang-section">
+                        <h4 data-key="selectLanguage">Select Language</h4>
+                        <div class="mobile-lang-options">
+                            <button id="lang-en-mobile" class="mobile-lang-btn active">
+                                <i class="fas fa-globe"></i>
+                                <span>English (EN)</span>
+                            </button>
+                            <button id="lang-he-mobile" class="mobile-lang-btn">
+                                <i class="fas fa-globe"></i>
+                                <span>עברית (עב)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Actions -->
+                    <div class="mobile-actions">
+                        <a href="../index.html#subscription" class="mobile-btn mobile-btn-ghost" data-key="backToPlans">Back to Plans</a>
+                        <a href="../login.html" id="login-btn-mobile" class="mobile-btn mobile-btn-ghost" data-key="loginBtn">Sign In</a>
+                        <a href="../register.html" id="signup-btn-mobile" class="mobile-btn mobile-btn-primary" data-key="registerBtn">Get Started</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="payment-container">
+        <div class="card">
+            <h1 data-key="brandName">Tigveli</h1>
+            <p class="tagline" data-key="paymentTitle">Secure Subscription Payment</p>
+
+            <div class="price-box">
+                <span>$</span>
+                <h2 id="price">0</h2>
+                <small data-key="totalAmount">Total Amount</small>
+            </div>
+
+            <form id="payForm">
+
+                <label data-key="fundAmount">Fund Amount (per month)</label>
+                <input type="number" id="fund" placeholder="e.g. 100" min="1" required readonly />
+
+                <input type="text" id="name" placeholder="John Doe" required />
+
+                <input type="email" id="email" placeholder="john@example.com" required />
+
+                <input type="tel" id="phone" placeholder="+1 (555) 123-4567" required />
+
+                <button type="submit" class="pay-btn">
+          <i class="fas fa-credit-card"></i>
+          <span data-key="proceedPayment">Proceed to Secure Payment</span>
+        </button>
+            </form>
+
+            <p id="status"></p>
+
+            <div class="security-note">
+                <i class="fas fa-shield-check"></i>
+                <small data-key="securityNote">Your payment is secured by 256-bit SSL encryption</small>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/translations.js?v=3.0"></script>
+    <script src="../js/language-switcher.js?v=3.0"></script>
+    <script src="../js/production-language-switcher.js?v=1.0"></script>
+    
+    <!-- Fallback Language Switcher for Production -->
+    <script>
+        // Inline fallback language switcher for payment page
+        window.paymentLanguageSwitcher = {
+            setLanguage: function(lang) {
+                console.log('Payment page - Setting language to:', lang);
+                
+                document.documentElement.lang = lang;
+                document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+                localStorage.setItem('selectedLanguage', lang);
+                
+                if (window.translations && window.translations[lang]) {
+                    document.querySelectorAll('[data-key]').forEach(element => {
+                        const key = element.getAttribute('data-key');
+                        if (window.translations[lang][key]) {
+                            element.textContent = window.translations[lang][key];
+                        }
+                    });
+                }
+                
+                // Update button states for both desktop and mobile
+                document.querySelectorAll('.lang-btn, .mobile-lang-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.id.includes(lang)) {
+                        btn.classList.add('active');
+                    }
+                });
+            },
+            
+            init: function() {
+                console.log('Initializing payment page language switcher');
+                
+                // Desktop language buttons
+                document.querySelectorAll('#lang-en, #lang-he').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const lang = e.target.id.replace('lang-', '');
+                        this.setLanguage(lang);
+                    });
+                });
+                
+                // Mobile language buttons
+                document.querySelectorAll('#lang-en-mobile, #lang-he-mobile').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const lang = e.target.id.replace('lang-', '').replace('-mobile', '');
+                        this.setLanguage(lang);
+                    });
+                });
+                
+                // Set initial language
+                const savedLang = localStorage.getItem('selectedLanguage') || 'en';
+                this.setLanguage(savedLang);
+            }
+        };
+        
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Try main language switcher first
+            if (typeof LanguageSwitcher !== 'undefined' && window.translations) {
+                try {
+                    window.languageSwitcher = new LanguageSwitcher();
+                    console.log('✅ Payment page - Main LanguageSwitcher initialized');
+                } catch (error) {
+                    console.warn('Payment page - Main LanguageSwitcher failed:', error);
+                    window.languageSwitcher = window.paymentLanguageSwitcher;
+                    window.paymentLanguageSwitcher.init();
+                }
+            } else {
+                console.log('Payment page - Using fallback language switcher');
+                window.languageSwitcher = window.paymentLanguageSwitcher;
+                window.paymentLanguageSwitcher.init();
+            }
+        });
+    </script>
+    
+    <script src="payment.js?v=1.5"></script>
+</body>
+
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return from Payment - Tigveli</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .return-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 40px;
+            color: white;
+        }
+        .return-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+        .return-message {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e5e7eb;
+            border-top: 2px solid #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="return-container">
+        <div class="success-icon">✓</div>
+        <h1 class="return-title">Payment Processing...</h1>
+        <p class="return-message" id="statusMessage">
+            Thank you for your payment! We're processing your transaction and setting up your account.
+        </p>
+        <div class="spinner" id="spinner"></div>
+        <div id="actionButtons" style="display: none;">
+            <a href="payment-success.html" class="btn">Complete Setup</a>
+            <a href="index.html" class="btn">Back to Home</a>
+        </div>
+    </div>
+
+    <script src="airtable-config.js"></script>
+    <script src="js/upay-detector.js"></script>
+    <script>
+        const statusEl = document.getElementById('statusMessage');
+        const spinnerEl = document.getElementById('spinner');
+        const buttonsEl = document.getElementById('actionButtons');
+        
+        function updateStatus(message) {
+            statusEl.textContent = message;
+        }
+        
+        function showButtons() {
+            spinnerEl.style.display = 'none';
+            buttonsEl.style.display = 'block';
+        }
+        
+        async function handleReturn() {
+            try {
+                console.log('Return page loaded');
+                console.log('Current URL:', window.location.href);
+                console.log('Referrer:', document.referrer);
+                
+                // Check if payment data exists
+                const paymentData = localStorage.getItem('paymentData');
+                
+                if (paymentData) {
+                    console.log('Payment data found, redirecting to success page...');
+                    updateStatus('Payment data found! Redirecting to completion page...');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'payment-success.html';
+                    }, 2000);
+                    
+                } else {
+                    console.log('No payment data found');
+                    updateStatus('No payment information found. You can try completing the setup manually or return to the home page.');
+                    showButtons();
+                }
+                
+            } catch (error) {
+                console.error('Error in return handler:', error);
+                updateStatus('There was an issue processing your return. Please use the buttons below to continue.');
+                showButtons();
+            }
+        }
+        
+        // Handle page load
+        document.addEventListener('DOMContentLoaded', handleReturn);
+        
+        // Also check for UPay referrer
+        if (document.referrer.includes('upay.co.il')) {
+            console.log('Detected return from UPay');
+            localStorage.setItem('returnedFromUPay', 'true');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enable Popups Instructions</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .step {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 10px 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .highlight {
+            background: rgba(255, 255, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1><span class="icon">🚀</span>Enable Popups for Google Authentication</h1>
+
+        <div class="step">
+            <h3><span class="icon">🔧</span>Step 1: Allow Popups in Browser</h3>
+            <p><strong>Chrome/Edge:</strong></p>
+            <ol>
+                <li>Look for popup blocked icon <span class="highlight">🚫</span> in address bar</li>
+                <li>Click it and select <span class="highlight">"Always allow popups from localhost:8000"</span></li>
+                <li>Or go to Settings → Privacy → Site Settings → Popups → Allow → Add <span class="highlight">localhost:8000</span></li>
+            </ol>
+
+            <p><strong>Firefox:</strong></p>
+            <ol>
+                <li>Click the shield icon in address bar</li>
+                <li>Turn off "Enhanced Tracking Protection" for this site</li>
+                <li>Or go to Settings → Privacy → Permissions → Block pop-up windows → Exceptions → Add <span class="highlight">http://localhost:8000</span></li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3><span class="icon">✅</span>Step 2: Test Again</h3>
+            <p>After enabling popups, try these pages:</p>
+            <a href="http://localhost:8000/register.html" class="btn">📝 Register Page</a>
+            <a href="http://localhost:8000/login.html" class="btn">🔐 Login Page</a>
+            <a href="http://localhost:8000/google-auth-test.html" class="btn">🧪 Test Page</a>
+        </div>
+
+        <div class="step">
+            <h3><span class="icon">💡</span>Alternative: Manual Popup Allow</h3>
+            <p>If the above doesn't work, manually allow popups:</p>
+            <ol>
+                <li>Right-click on the page</li>
+                <li>Click <span class="highlight">"Inspect"</span> → <span class="highlight">"Console"</span> tab</li>
+                <li>Paste this code and press Enter:</li>
+                <code style="background: rgba(0,0,0,0.5); padding: 10px; display: block; margin: 10px 0; border-radius: 5px;">
+                    window.open('', '_blank').close(); alert('Popup test done! Now try Google sign-in.');
+                </code>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3><span class="icon">🎯</span>Quick Fix</h3>
+            <p>Click this button to test popup permission:</p>
+            <button onclick="testPopup()" class="btn">🔄 Test Popup Permission</button>
+            <div id="popup-result" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function testPopup() {
+            const resultDiv = document.getElementById('popup-result');
+
+            try {
+                const popup = window.open('', 'test', 'width=100,height=100');
+
+                if (popup) {
+                    popup.close();
+                    resultDiv.innerHTML = '<div style="color: #4CAF50;">✅ Popups are enabled! Google authentication should work now.</div>';
+                } else {
+                    resultDiv.innerHTML = '<div style="color: #ff6b6b;">❌ Popups are still blocked. Please follow the steps above.</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<div style="color: #ff6b6b;">❌ Popup blocked: ' + error.message + '</div>';
+            }
+        }
+
+        // Auto-test on load
+        setTimeout(testPopup, 1000);
+    </script>
+</body>
+
+</html>
